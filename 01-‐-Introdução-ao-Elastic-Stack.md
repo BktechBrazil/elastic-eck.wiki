@@ -2,9 +2,7 @@
 
 > **Objetivo do capítulo:** conhecer a história e os produtos do Elastic Stack, entender as opções de implantação da Elastic e onde o **ECK (Elastic Cloud on Kubernetes)** se encaixa, conhecer o modelo de licenças e aprender o vocabulário básico do Elasticsearch que será usado no restante do curso.
 >
-> **Versões do curso:** ECK **3.4.1** · Elastic Stack **9.4.2** (a partir do capítulo de upgrade, **9.4.4**) · Kubernetes **1.31**.
->
-> Este capítulo é conceitual e não tem laboratório. A prática começa em [02 – Preparação do Ambiente](02-Preparacao-do-Ambiente.md).
+> **Versões do curso:** ECK **3.4.1** · Elastic Stack **9.4.2** · Kubernetes **1.31**.
 
 ---
 
@@ -60,7 +58,7 @@ O Elasticsearch aparece em cenários muito diferentes:
 | 9.0    | 2025 | Migração para Lucene 10, ES\|QL com JOIN, recursos de IA mais avançados |
 | 9.4    | 2026 | **Versão usada neste curso.** Workflows GA, novidades no Agent Builder, suporte a Prometheus/PromQL (technical preview), novas capacidades no ES\|QL e conformidade FIPS 140-3 |
 
-> A Elastic lança versões menores com frequência. Em setembro de 2026 já existe a linha 9.5. Este curso fixa a versão **9.4.2** (e **9.4.4** depois do upgrade) para que todos os laboratórios sejam reproduzíveis.
+> A Elastic lança versões menores com frequência. Em setembro de 2026 já existe a linha 9.5. Este curso fixa a versão **9.4.2** para que todos os laboratórios sejam reproduzíveis.
 >
 > **Referência oficial**: [elastic.co/docs/release-notes](https://www.elastic.co/docs/release-notes)
 
@@ -68,7 +66,7 @@ O Elasticsearch aparece em cenários muito diferentes:
 
 Para quem já conhecia versões anteriores, os pontos mais importantes da versão 9.x são:
 
-- **Segurança já vinha ativada por padrão desde o 8.0**, e isso continua no 9.x. Em instalações novas, o cluster já sobe com autenticação e comunicação criptografada configuradas automaticamente. No ECK é ainda mais simples: o operator gera os certificados e a senha do usuário `elastic` para você (veja a [seção 1.4](#14---eck-o-elastic-stack-no-kubernetes)).
+- **Segurança já vinha ativada por padrão desde o 8.0**, e isso continua no 9.x. Em instalações novas, o cluster já sobe com autenticação e comunicação criptografada configuradas automaticamente.
 - **Lucene 10** como motor de indexação e busca.
 - **Busca semântica e IA**: capacidade de encontrar documentos por significado, não apenas por palavras exatas, com modelos de IA integrados. Útil em aplicações de inteligência artificial.
 - **Behavioral Analytics** foi descontinuado (deprecated) no 9.0 e será removido em versão futura.
@@ -84,17 +82,17 @@ Criado por **Shay Banon** e lançado em 2010. Como descrito acima, surgiu da nec
 
 #### Logstash
 
-Criado por **Jordan Sissel** como projeto pessoal para facilitar o trabalho com arquivos de log. ⚠️ VALIDAR (ano de criação: 2009, segundo o Curso Self-Managed; não confirmado em fonte oficial) O Logstash coleta dados de diversas fontes, transforma e envia para o Elasticsearch. Surgiu de forma independente e se juntou ao Elasticsearch em 2013.
+Criado por **Jordan Sissel** como projeto pessoal para facilitar o trabalho com arquivos de log, coleta dados de diversas fontes, transforma e envia para o Elasticsearch. Surgiu de forma independente e se juntou ao Elasticsearch em 2013.
 
 #### Kibana
 
-Criado por **Rashid Khan**. ⚠️ VALIDAR (ano de criação não confirmado em fonte oficial; o Curso Self-Managed cita 2013, ano em que o Kibana se juntou ao Elasticsearch) O objetivo inicial era simples: oferecer uma interface visual para explorar os dados armazenados no Elasticsearch. O projeto evoluiu e se tornou a principal interface de gerenciamento e análise de toda a stack.
+Criado por **Rashid Khan**, o objetivo inicial era simples: oferecer uma interface visual para explorar os dados armazenados no Elasticsearch. O projeto evoluiu e se tornou a principal interface de gerenciamento e análise de toda a stack.
 
 ---
 
 ### Fundadores da Elastic
 
-A empresa foi fundada em 2012. ⚠️ VALIDAR (a lista de fundadores abaixo vem do Curso Self-Managed; a fonte oficial encontrada diz apenas que a empresa foi fundada "pelos criadores do Elasticsearch e do Apache Lucene")
+A empresa foi fundada em 2012.
 
 - **Shay Banon**: criador do Elasticsearch, atuou como CTO da empresa.
 - **Steven Schuurman**: primeiro CEO da Elastic, responsável pela estratégia de negócios e crescimento inicial.
@@ -106,8 +104,6 @@ A empresa foi fundada em 2012. ⚠️ VALIDAR (a lista de fundadores abaixo vem 
 ## 1.2 - Produtos que compõem o Elastic Stack
 
 O Elastic Stack é dividido em três grandes funções: **armazenar e buscar** (Elasticsearch), **explorar e visualizar** (Kibana) e **ingerir dados** (Elastic Agent, Beats, Logstash, APM, OpenTelemetry). Todas as implantações da Elastic, inclusive o ECK, compartilham essa mesma base.
-
-A coluna **"No ECK"** das tabelas desta seção mostra como cada produto roda no Kubernetes. Os recursos do ECK (CRDs) são explicados na [seção 1.4](#14---eck-o-elastic-stack-no-kubernetes).
 
 ### Elasticsearch
 
@@ -140,38 +136,21 @@ Beats são programas leves instalados diretamente nos servidores para coletar da
 
 > **Nota**: o **Elastic Agent** é a alternativa mais moderna aos Beats individuais. Com uma única instalação, ele substitui vários Beats e é gerenciado centralmente pelo Kibana. Em novas implementações com Elasticsearch 9.x, o Elastic Agent é a opção recomendada.
 
-**No ECK:** recurso `Beat`, com o campo `type` indicando qual Beat rodar (por exemplo `filebeat` ou `heartbeat`). O Beat roda como **DaemonSet** (um pod por nó do Kubernetes, ideal para coletar logs dos containers) ou como **Deployment**. O Winlogbeat não se aplica ao nosso cenário, porque coleta eventos de máquinas Windows.
-
 ### Logstash
 
 Logstash é uma ferramenta de processamento de dados. Ele recebe dados de diversas fontes, aplica transformações (como extrair campos de um texto de log, converter formatos de data ou adicionar informações de geolocalização) e envia o resultado para o Elasticsearch. É mais pesado que os Beats, mas muito mais poderoso quando o dado precisa ser transformado antes de ser indexado.
-
-**No ECK:** recurso `Logstash` (suportado a partir do Logstash 8.12).
 
 ### Elastic Agent e Fleet
 
 O **Elastic Agent** é o agente unificado da Elastic: uma única instalação substitui múltiplos Beats e centraliza a coleta de logs, métricas e dados de segurança. Cada agente segue uma **política**, à qual você adiciona **integrações** para novas fontes de dados. As políticas e as integrações são gerenciadas pelo **Fleet**, uma interface dentro do Kibana. Em implementações novas com Elasticsearch 9.x, o Elastic Agent é o caminho recomendado.
 
-**No ECK:** recurso `Agent`, que pode rodar em modo **standalone** (configuração no próprio manifesto) ou **gerenciado pelo Fleet** (o ECK também sobe o Fleet Server como um recurso `Agent`).
-
 ### Elastic Observability
 
 Elastic Observability é a solução da Elastic para monitorar aplicações e infraestrutura. Reúne em um único lugar três tipos de dados essenciais para diagnóstico de problemas: **logs** (registros de eventos), **métricas** (dados de desempenho como CPU e memória) e **traces** (o caminho que uma requisição percorre dentro de uma aplicação). O **APM** (Application Performance Monitoring) coleta os dados de desempenho das aplicações. Na versão 9.x, a Elastic adota o padrão aberto **OpenTelemetry**, com a sua distribuição **EDOT** (Elastic Distribution of OpenTelemetry), o que facilita a integração com outras ferramentas do mercado.
 
-**No ECK:** recurso `ApmServer` para o APM Server; os coletores de logs e métricas são o `Agent` ou os `Beats`.
-
 ### Elastic Security
 
 Elastic Security é a plataforma de segurança da Elastic. Funciona como um **SIEM** (sistema de monitoramento e análise de eventos de segurança), centralizando logs de firewalls, servidores, endpoints e outros sistemas para detectar e investigar ameaças. Inclui regras de detecção baseadas em padrões conhecidos de ataque e, na versão 9.x, conta com recursos de inteligência artificial para ajudar analistas a priorizar alertas.
-
-**No ECK:** o Elastic Security é uma solução dentro do Kibana, então roda no mesmo `Elasticsearch` + `Kibana` do curso. Atenção a uma limitação oficial: a integração **Elastic Defend** (proteção de endpoint) ainda **não é suportada em ambientes conteinerizados** como o Kubernetes. O ECK pode hospedar o Elasticsearch, o Kibana e o Fleet Server, mas os agentes com Elastic Defend precisam rodar em máquinas fora de containers.
-
-### Elastic Maps Server e Elastic Package Registry
-
-Dois serviços de apoio que também podem rodar no Kubernetes:
-
-- **Elastic Maps Server**: serve os mapas base e as camadas de mapas do Kibana localmente, útil em redes sem acesso à internet. **No ECK:** recurso `ElasticMapsServer` (exige licença Enterprise).
-- **Elastic Package Registry (EPR)**: guarda os pacotes de integrações do Fleet em um repositório próprio, útil em ambientes isolados (air-gapped). **No ECK:** recurso `PackageRegistry` (disponível a partir do ECK 3.3).
 
 ---
 
@@ -181,29 +160,15 @@ A mesma stack pode ser implantada de formas diferentes. A escolha define quanto 
 
 | Opção | Quem opera a infraestrutura | Em resumo |
 |---|---|---|
-| **Elastic Cloud Hosted (ECH)** | Elastic, na nuvem (AWS, GCP ou Azure) | Cluster dedicado, gerenciado pela Elastic, com bastante controle sobre nós, hardware e versões |
 | **Elastic Cloud Serverless** | Elastic, na nuvem | SaaS: sem clusters, nós ou shards para gerenciar; escala automaticamente e cobra por uso |
-| **Self-managed** | Você | Instalação por pacotes em servidores ou VMs próprios. Controle total, mas toda a operação é manual |
-| **Elastic Cloud Enterprise (ECE)** | Você, com um orquestrador da Elastic | Plataforma para criar e gerenciar muitos clusters na sua infraestrutura, a partir de um console central |
+| **Elastic Cloud Hosted (ECH)** | Elastic, na nuvem (AWS, GCP ou Azure) | Cluster dedicado, gerenciado pela Elastic, com bastante controle sobre nós, hardware e versões |
 | **Elastic Cloud on Kubernetes (ECK)** | Você, com o operator da Elastic no **seu** Kubernetes | Operator oficial que estende o Kubernetes para implantar e operar o Elastic Stack. **É a opção usada neste curso** |
+| **Elastic Cloud Enterprise (ECE)** | Você, com um orquestrador da Elastic | Plataforma para criar e gerenciar muitos clusters na sua infraestrutura, a partir de um console central |
+| **Self-managed** | Você | Instalação por pacotes em servidores ou VMs próprios. Controle total, mas toda a operação é manual |
 
 O ECK fica entre o self-managed e as ofertas gerenciadas: você mantém controle total sobre o hardware, a rede, a segurança e as versões (como no self-managed), mas o operator automatiza boa parte da operação.
 
-Algumas diferenças importantes entre as opções:
-
-| Recurso | Self-managed | ECK |
-|---|---|---|
-| Hospedagem | Qualquer infraestrutura | Qualquer cluster Kubernetes compatível |
-| Controle de hardware e configuração | Total | Total |
-| Autoscaling do Elasticsearch | Não disponível | Disponível (licença Enterprise) |
-| Autenticação | Realms do Elasticsearch | Realms do Elasticsearch |
-| Customização da JVM | Disponível | Disponível |
-| Plugins customizados | Disponível | Disponível |
-| Monitoramento | AutoOps ou cluster de monitoramento | AutoOps ou cluster de monitoramento |
-
 > **Referência oficial**: [Deployment options](https://www.elastic.co/docs/get-started/deployment-options) e [Detailed deployment comparison](https://www.elastic.co/docs/deploy-manage/deploy/deployment-comparison)
-
-> **E a CLDF?** Um cenário comum em órgãos públicos é manter os dados em infraestrutura própria e ainda assim querer automação de operação. É exatamente o espaço do ECK: o Elastic roda no Kubernetes da própria organização, sem depender de nuvem pública.
 
 ---
 
@@ -234,8 +199,8 @@ O **operator** é o software que junta essas duas ideias: ele observa os recurso
 
 | Recurso (`kind`) | `apiVersion` | O que implanta | Onde aparece no curso |
 |---|---|---|---|
-| `Elasticsearch` | `elasticsearch.k8s.elastic.co/v1` | Cluster Elasticsearch | Todos os capítulos a partir do 03 |
-| `Kibana` | `kibana.k8s.elastic.co/v1` | Kibana | Todos os capítulos a partir do 03 |
+| `Elasticsearch` | `elasticsearch.k8s.elastic.co/v1` | Cluster Elasticsearch | Todos os capítulos |
+| `Kibana` | `kibana.k8s.elastic.co/v1` | Kibana | Todos os capítulos |
 | `Agent` | `agent.k8s.elastic.co/v1alpha1` | Elastic Agent (standalone ou Fleet) e Fleet Server | Ingestão de dados |
 | `Beat` | `beat.k8s.elastic.co/v1beta1` | Filebeat, Metricbeat, Heartbeat etc. | Ingestão de dados |
 | `Logstash` | `logstash.k8s.elastic.co/v1alpha1` | Logstash | Ingestão de dados |
@@ -246,15 +211,7 @@ O **operator** é o software que junta essas duas ideias: ele observa os recurso
 | `PackageRegistry` | `packageregistry.k8s.elastic.co/v1alpha1` | Elastic Package Registry (ECK 3.3+) | Apenas citado |
 | `AutoOpsAgentPolicy` | `autoops.k8s.elastic.co/v1alpha1` | Agente do AutoOps (ECK 3.3+) | Apenas citado |
 
-As versões `v1alpha1` e `v1beta1` seguem a convenção de maturidade de APIs do Kubernetes (alpha, beta, estável).
-
 > **Atenção:** as CRDs são recursos **globais** do cluster Kubernetes. Apagar uma CRD apaga **todos** os recursos daquele tipo em **todos** os namespaces. Por isso, desinstalar o ECK de forma descuidada pode apagar os clusters Elasticsearch.
-
-Depois de instalar o operator (capítulo 03), você verá as CRDs com:
-
-```bash
-$ kubectl get crd | grep k8s.elastic.co
-```
 
 ### 1.4.3 - O que o operator faz por você
 
@@ -280,8 +237,6 @@ Para isso, o operator **controla** algumas configurações do `elasticsearch.yml
 
 ### 1.4.4 - Self-managed × ECK: o que muda
 
-Quem já instalou o Elastic Stack por pacote (como no curso Self-Managed da BKTech) vai reconhecer cada tarefa abaixo. A diferença é **quem** faz e **como** se descreve.
-
 | Tarefa | Self-managed (tar.gz/pacote) | ECK |
 |---|---|---|
 | Instalar | Baixar o pacote, descompactar, criar usuário e diretórios em cada servidor | `kubectl apply` de um manifesto `Elasticsearch` |
@@ -298,11 +253,9 @@ Quem já instalou o Elastic Stack por pacote (como no curso Self-Managed da BKTe
 | Ligar o Kibana ao Elasticsearch | `elasticsearch.hosts`, CA e credenciais no `kibana.yml` | `elasticsearchRef` no manifesto `Kibana` |
 | Acesso de fora | Abrir portas no firewall do servidor | `port-forward`, Service `NodePort`/`LoadBalancer` ou Ingress |
 
-O que **não muda**: tudo o que acontece **dentro** do Elasticsearch e do Kibana. Índices, mappings, Query DSL, agregações, ILM, dashboards, Machine Learning e busca semântica funcionam exatamente igual. Por isso, vários capítulos desta apostila são praticamente iguais aos do curso Self-Managed.
+O que **não muda**: tudo o que acontece **dentro** do Elasticsearch e do Kibana. Índices, mappings, Query DSL, agregações, ILM, dashboards, Machine Learning e busca semântica funcionam exatamente igual. 
 
 ### 1.4.5 - Um primeiro olhar em um manifesto
-
-Este é o manifesto que você vai aplicar no capítulo 03 para validar a instalação ([`../01-instalacao-kubernetes/manifests/elasticsearch-quickstart.yaml`](../01-instalacao-kubernetes/manifests/elasticsearch-quickstart.yaml)). Não é preciso executá-lo agora; observe como um cluster inteiro cabe em poucas linhas:
 
 ```yaml
 apiVersion: elasticsearch.k8s.elastic.co/v1
@@ -361,12 +314,10 @@ Leitura rápida do manifesto:
 | OpenShift | 4.16 a 4.22 | Não usado |
 | Kubernetes gerenciado | GKE, AKS, EKS | Não usado |
 | Helm | 3.2.0 ou superior | Usado para instalar o operator |
-| Elasticsearch, Kibana, APM Server | 8+, 9+ | 9.4.2 (9.4.4 após o upgrade) |
+| Elasticsearch, Kibana, APM Server | 8+, 9+ | 9.4.2 |
 | Beats, Elastic Agent (standalone e Fleet), Elastic Maps Server | 8+, 9+ | 9.4.2 |
 | Logstash | 8.12+, 9+ | 9.4.2 |
 
-> O Kubernetes 1.31 do laboratório está no **limite inferior** do suporte do ECK 3.4. Em um ambiente de produção, prefira uma versão mais recente dentro da faixa suportada.
->
 > **Referência oficial**: [Elastic Cloud on Kubernetes – Supported versions](https://www.elastic.co/docs/deploy-manage/deploy/cloud-on-k8s#k8s-supported)
 
 ---
@@ -469,14 +420,11 @@ Um documento é a unidade básica de dado no Elasticsearch. É armazenado no for
 
 Cada documento pertence a um índice e possui um identificador único (`_id`), que pode ser definido na hora de inserir o dado ou gerado automaticamente pelo Elasticsearch.
 
-> **E no ECK?** Nada muda. Documentos são enviados pela mesma API REST, pelo Kibana ou pelos coletores.
 
 ### Índice
 
 Um índice é um agrupamento de documentos com características semelhantes, por exemplo, todos os logs de um sistema ou todos os registros de pedidos de uma loja. O índice é identificado por um nome em letras minúsculas e é a referência usada nas operações de busca e análise.
 
-> A comparação detalhada entre índices do Elasticsearch e tabelas de banco de dados relacional está no capítulo [04 – Deploy do Elastic Stack com ECK](04-Deploy-do-Elastic-Stack-com-ECK.md).
->
 > **E no ECK?** Os dados dos índices ficam gravados nos **PVCs** (discos persistentes) de cada pod do Elasticsearch. Se um pod é recriado, ele volta com o mesmo PVC e os mesmos dados.
 
 ### Busca
@@ -486,8 +434,6 @@ O Elasticsearch oferece três formas principais de busca, que podem ser usadas e
 - **Busca por texto (full-text search)**: encontra documentos que contêm determinadas palavras, ordenando os resultados por relevância. Ideal para campos descritivos, mensagens de log ou qualquer conteúdo textual.
 - **Busca exata (filtro)**: retorna documentos que atendem a uma condição precisa, por exemplo `status = 200` ou datas dentro de um intervalo. Não calcula relevância, apenas inclui ou exclui o documento. É mais rápida e o resultado pode ficar em cache.
 - **Busca semântica**: encontra documentos com base no significado, não nas palavras exatas. Por exemplo, buscar por "problema de conexão" pode retornar documentos que falam em "falha de rede" ou "timeout", mesmo sem usar as mesmas palavras. Esse tipo de busca depende de modelos de inteligência artificial e está disponível de forma nativa no Elasticsearch 9.x.
-
-> **E no ECK?** Nada muda na forma de buscar. O que muda é o endereço: dentro do Kubernetes, o Elasticsearch responde no Service `<nome>-es-http`, sempre com HTTPS.
 
 ### Agregações
 
@@ -527,10 +473,6 @@ O Elasticsearch foi projetado para funcionar em múltiplos servidores desde o in
 **Escalar horizontalmente** significa que, quando o cluster precisa de mais capacidade, basta adicionar novos nós. O Elasticsearch redistribui os shards automaticamente, sem precisar parar o serviço.
 
 > **E no ECK?** Escalar é mudar o `count` de um `nodeSet` e reaplicar o manifesto; o operator cria os novos pods e o Elasticsearch redistribui os shards. Para reduzir o número de nós, o operator primeiro **migra os dados** do nó que vai sair e só depois remove o pod.
->
-> No laboratório deste curso o Kubernetes tem **um único nó** (uma VM). Mesmo com vários pods do Elasticsearch, todos rodam na mesma máquina, então os exercícios mostram o comportamento do Elasticsearch, mas **não** oferecem alta disponibilidade real. Em produção, os pods de um cluster devem ficar em nós (e, se possível, zonas) diferentes do Kubernetes.
->
-> Sharding, replicação, tipos de nós e estratégias de alocação são abordados em detalhe no capítulo [06 – Índice, Nós, Shards e Segments](06-Indice-Nos-Shards-e-Segments.md).
 
 ---
 
@@ -541,55 +483,3 @@ O Elasticsearch foi projetado para funcionar em múltiplos servidores desde o in
 - O **ECK** é o operator oficial para Kubernetes: você declara recursos como `Elasticsearch` e `Kibana` em YAML, e o operator cria e mantém pods, discos, Services, certificados e senhas.
 - O que acontece **dentro** do Elasticsearch e do Kibana (índices, consultas, dashboards, ILM, ML) é igual em qualquer forma de implantação.
 - O ECK tem licença **Basic** (gratuita) e **Enterprise**; recursos como autoscaling exigem Enterprise ou trial.
-
-➡️ Próximo capítulo: [02 – Preparação do Ambiente](02-Preparacao-do-Ambiente.md)
-
----
-
-## Origem do conteúdo
-
-**Curso Self-Managed – `01-‐-Introdução-ao-Elastic-Stack.md`**
-- **Copiado integralmente**, com correções pontuais: 1.1 (história, "por que cresceu", "onde é usado", fundadores), 1.2 (textos de Elasticsearch, Kibana, Beats, Logstash, Elastic Agent e Fleet, Observability, Security) e 1.4 → nesta página 1.6 (Documento, Índice, Busca, Agregações, Escalabilidade e resiliência).
-- **Adaptado para ECK:** quadros "No ECK" (1.2) e "E no ECK?" (1.6); a referência à "Seção 2" e à "Seção 4" virou link para os capítulos 04 e 06 desta wiki.
-- **Descartado / substituído:** os parágrafos isolados de ECE e ECK da seção 1.2, substituídos pelas seções 1.3 e 1.4; a tabela de subscrições, substituída por uma versão conferida na fonte oficial.
-- **Correções feitas em relação ao Self-Managed (para você validar):**
-  1. **Licença 2024:** o Self-Managed diz que o Elasticsearch voltou a ser distribuído sob **Apache 2.0** em 2024. O correto, segundo a Elastic, é **AGPLv3** (ao lado de ELv2 e SSPL). Apache 2.0 vale só para os clients.
-  2. **Licença 2021:** o Self-Managed diz que a nova licença foi só a ELv2. O anúncio oficial fala em licença dupla **SSPL + Elastic License**, a partir da 7.11.
-  3. **Fundação da empresa:** o Self-Managed diz 2014 (Elastic NV) e que Logstash e Kibana entraram em 2014. As fontes oficiais dizem: empresa fundada em **2012**, ELK formado em **2013**, nome "Elastic" em **2015**, "N.V." a partir do IPO de **2018**.
-  4. **Busca vetorial:** o Self-Managed diz "a partir da 9.x o Elasticsearch funciona como banco vetorial". A busca vetorial densa nativa (HNSW) existe desde a **8.0**.
-  5. **Linha do tempo:** o Self-Managed chama a 9.4 de "versão atual". Em setembro de 2026 já existe a 9.5.x; o texto passou a dizer "versão usada neste curso". Os destaques de 1.x, 6.x, 7.x e 9.4 foram reescritos com base nas fontes oficiais.
-  6. **Subscrições:** o Self-Managed lista "Free & Open / Elastic Cloud / Enterprise". A tabela oficial de julho de 2026 lista Free and open, Basic, Platinum (só clientes existentes) e Enterprise; Elastic Cloud não é um nível de subscrição self-managed.
-- **Sem confirmação oficial (marcados com ⚠️ VALIDAR):** a história do Compass e das receitas (2004, Londres), o ano de criação do Logstash e do Kibana e a lista dos quatro fundadores. O trecho "em duas semanas, usado em mais de 100 países" do Self-Managed foi **removido** por não ter fonte oficial.
-
-**elastic-eck (repositório BktechBrazil/elastic-eck)**
-- Não há capítulo de introdução no repositório. Foram usados:
-  - `README.md` (raiz) e `PLANO-PORTABILIDADE-ECK.md` (seção 2: "Introdução – manter + acrescentar Elastic no Kubernetes / arquitetura ECK").
-  - `01-instalacao-kubernetes/README.md`, seção 2 ("Por que um operator?"): base da seção 1.4.1 e do diagrama.
-  - `02-deploy-elastic-stack-eck/README.md`, seções 1, 2 e 4: objetos criados pelo operator, nomes de Services e Secrets.
-  - Manifesto mostrado: `01-instalacao-kubernetes/manifests/elasticsearch-quickstart.yaml` (conteúdo sem os comentários de cabeçalho).
-  - `_assets/versions.env`: versões do curso.
-
-**Documentação oficial (pasta Docs\\)**
-- `get-started/the-stack.md`: produtos do Stack, Elasticsearch como banco vetorial, EDOT, API first.
-- `get-started/deployment-options.md` e `deploy-manage/deploy/deployment-comparison.md`: seção 1.3.
-- `deploy-manage/deploy/cloud-on-k8s.md`: definição do ECK, operações automatizadas, versões compatíveis (ECK 3.4+), licenças Basic/Enterprise.
-- `deploy-manage/deploy/cloud-on-k8s/install.md`: CRDs globais, aviso de exclusão das CRDs, instalação cluster-wide.
-- `docset.yml` (variável `eck_resources_list`): lista de aplicações gerenciadas pelo ECK.
-- `deploy-manage/deploy/cloud-on-k8s/orchestrate-other-elastic-applications.md`: Enterprise Search indisponível no 9.0+.
-- `deploy-manage/deploy/cloud-on-k8s/package-registry.md`, `deploy-elastic-maps-server.md`, `elastic-stack-configuration-policies.md`, `quickstart-beats.md`, `quickstart-standalone.md`, `quickstart-logstash.md`, `manage-compute-resources.md`: `apiVersion` de cada CRD e heap automático.
-- `deploy-manage/deploy/cloud-on-k8s/settings-managed-by-eck.md`: configurações controladas pelo operator.
-- `deploy-manage/deploy/cloud-on-k8s/elasticsearch-deployment-quickstart.md`: Services, Secret da senha, CA privada.
-- `deploy-manage/deploy/cloud-on-k8s/configuration-beats.md`: Beat como DaemonSet ou Deployment.
-- `deploy-manage/deploy/cloud-on-k8s/known-limitations.md`: Elastic Defend não suportado em containers.
-- `deploy-manage/license/manage-your-license-in-eck.md`: licença Basic/Enterprise, trial de 30 dias, ERUs e ConfigMap `elastic-licensing`.
-
-**Fontes oficiais na web (não encontradas em Docs\\)**
-- [Elasticsearch history: 15 years](https://www.elastic.co/search-labs/blog/elasticsearch-history-15-years): lançamento em 2010 (0.4.0), empresa em 2012, ELK em 2013, marcos de versões.
-- [Elasticsearch changes name to Elastic](https://www.elastic.co/about/press/elasticsearch-changes-name-to-elastic-to-reflect-wide-adoption-beyond-search): mudança de nome em 10/03/2015.
-- [Elastic announces pricing of IPO](https://www.elastic.co/about/press/elastic-announces-pricing-of-initial-public-offering): IPO em outubro de 2018, cerca de US$ 252 milhões, NYSE: ESTC, conversão para N.V.
-- [Doubling down on open, Part II](https://www.elastic.co/blog/licensing-change): mudança de licença em 14/01/2021 (SSPL + Elastic License, a partir da 7.11).
-- [Elasticsearch is Open Source. Again!](https://www.elastic.co/blog/elasticsearch-is-open-source-again) e [Licensing FAQ](https://www.elastic.co/pricing/faq/licensing): AGPLv3 em 2024; ELv2, SSPL, AGPLv3; clients em Apache 2.0.
-- [Elasticsearch deprecations](https://www.elastic.co/docs/release-notes/elasticsearch/deprecations): Behavioral Analytics descontinuado no 9.0.0.
-- [Elastic 9.0/8.18: Lucene 10](https://www.elastic.co/blog/whats-new-elastic-platform-9-0-0) e [What's new in Elastic 9.4](https://www.elastic.co/blog/whats-new-elastic-9-4-0): destaques das versões 9.0 e 9.4.
-- [Elastic Stack 9.5.4 released](https://www.elastic.co/blog/elastic-stack-9-5-4-released): existência da linha 9.5 em setembro de 2026.
-- [Tabela de subscrições (julho de 2026)](https://www.elastic.co/pdf/subscriptions-2026-07-01.pdf): níveis Free and open, Basic, Platinum (só clientes existentes) e Enterprise.
