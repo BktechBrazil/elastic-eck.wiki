@@ -2,7 +2,9 @@
 
 > **Objetivo do capítulo:** conhecer a história e os produtos do Elastic Stack, entender as opções de implantação da Elastic e onde o **ECK (Elastic Cloud on Kubernetes)** se encaixa, conhecer o modelo de licenças e aprender o vocabulário básico do Elasticsearch que será usado no restante do curso.
 >
-> **Versões do curso:** ECK **3.4.1** · Elastic Stack **9.4.2** · Kubernetes **1.31**.
+> **Versões do curso:** ECK **3.4.1** · Elastic Stack **9.4.2** (a partir do capítulo de upgrade, **9.4.4**) · Kubernetes **1.31**.
+>
+> Este capítulo é conceitual e não tem laboratório. A prática começa em [02 – Preparação do Ambiente](02-Preparacao-do-Ambiente.md).
 
 ---
 
@@ -16,7 +18,7 @@ O Elasticsearch teve um início bem diferente do que se imagina. Sua história c
 
 **O início**
 
-Por volta de 2004, Shay Banon estava em Londres acompanhando sua esposa, que estudava culinária. Para facilitar a busca nas receitas que ela colecionava, ele construiu um sistema usando o **Apache Lucene**, uma biblioteca de busca em texto escrita em Java, já consolidada na época. O resultado foi o **Compass**, uma ferramenta de busca que funcionava bem, mas tinha dificuldades para crescer: era difícil distribuir os dados entre múltiplos servidores e lidar com grandes volumes. ⚠️ VALIDAR (a história do Compass e das receitas não está na documentação técnica; não foi possível confirmá-la em página oficial da Elastic)
+Por volta de 2004, Shay Banon estava em Londres acompanhando sua esposa, que estudava culinária. Para facilitar a busca nas receitas que ela colecionava, ele construiu um sistema usando o **Apache Lucene**, uma biblioteca de busca em texto escrita em Java, já consolidada na época. O resultado foi o **Compass**, uma ferramenta de busca que funcionava bem, mas tinha dificuldades para crescer: era difícil distribuir os dados entre múltiplos servidores e lidar com grandes volumes. 
 
 Anos depois, Banon reescreveu o projeto do zero. Em fevereiro de **2010**, lançou publicamente o **Elasticsearch** (primeira versão, 0.4.0), distribuído, com API REST e dados no formato JSON, anunciado com o slogan *"You Know, for Search"*.
 
