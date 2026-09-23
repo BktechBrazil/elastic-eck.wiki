@@ -1,9 +1,5 @@
 # 01 – Introdução ao Elastic Stack
 
-> **Objetivo do capítulo:** conhecer a história e os produtos do Elastic Stack, entender as opções de implantação da Elastic e onde o **ECK (Elastic Cloud on Kubernetes)** se encaixa, conhecer o modelo de licenças e aprender o vocabulário básico do Elasticsearch que será usado no restante do curso.
->
-> **Versões do curso:** ECK **3.4.1** · Elastic Stack **9.4.2** · Kubernetes **1.31**.
-
 ---
 
 ## 1.1 - História, evolução e futuro
