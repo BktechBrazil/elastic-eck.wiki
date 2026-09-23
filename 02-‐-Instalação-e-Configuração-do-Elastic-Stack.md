@@ -14,15 +14,17 @@ Três características definem o Elasticsearch:
 
 A arquitetura do Elasticsearch é construída em torno de alguns conceitos fundamentais. Entendê-los é essencial antes de instalar e operar qualquer cluster.
 
+![Cluster Elasticsearch e seus componentes](https://www.baeldung.com/wp-content/uploads/2023/04/elasticsearch_shards_setup1.png)
+
 ### 2.2.1 - Cluster
 
-Um cluster é um conjunto de um ou mais nodes (servidores) que trabalham juntos para armazenar dados e processar operações de busca e indexação. Todo cluster tem um nome único, definido pelo parâmetro `cluster.name` no arquivo `elasticsearch.yml`. Nodes só se juntam a um cluster se compartilharem o mesmo nome.
+Um cluster é um conjunto de um ou mais nodes (servidores) que trabalham juntos para armazenar dados e processar operações de busca e indexação. Todo cluster tem um nome único, definido pelo parâmetro `cluster.name`. Nodes só se juntam a um cluster se compartilharem o mesmo nome.
 
 > **E no ECK?** O `cluster.name` é controlado pelo operator e recebe o nome do recurso `Elasticsearch`. Um recurso chamado `lab-es` gera um cluster chamado `lab-es`.
 
 ### 2.2.2 - Node e tipos de node
 
-Um node é um único servidor que faz parte do cluster. Cada node pode desempenhar um ou mais papéis (roles), definidos pelo parâmetro `node.roles` no `elasticsearch.yml`. Os principais roles no Elasticsearch 9.x são:
+Um node é um único servidor que faz parte do cluster. Cada node pode desempenhar um ou mais papéis (roles), definidos pelo parâmetro `node.roles`. Os principais roles no Elasticsearch 9.x são:
 
 | Role | O que faz |
 |------|-----------|
@@ -65,11 +67,8 @@ Para quem vem de bancos de dados relacionais, esta tabela ajuda a criar uma refe
 | Banco de dados relacional | Elasticsearch |
 |:-------------------------:|:-------------:|
 | Banco de dados | Índice |
-| Tabela | ~~Tipo~~ (removido) |
 | Linha | Documento |
 | Coluna | Campo (field) |
-
-**Sobre o conceito de "tipo"**: nas versões antigas do Elasticsearch (até a 6.x), um índice podia conter múltiplos "tipos", que funcionavam de forma parecida com tabelas. Esse conceito foi depreciado na versão 7.x e **removido completamente a partir da versão 8.0**. No Elasticsearch 9.x, cada índice comporta apenas um tipo de documento. A analogia mais próxima hoje é: um índice equivale a uma tabela, e o cluster equivale ao banco de dados.
 
 A diferença mais importante do modelo relacional é que o Elasticsearch **não usa JOINs** entre índices. Em vez de normalizar os dados em múltiplas tabelas, a prática recomendada é desnormalizar: armazenar em um único documento todas as informações que serão consultadas juntas.
 
@@ -81,9 +80,9 @@ No ECK, instalar o Elastic Stack é montar uma pilha de camadas, de baixo para c
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  Elasticsearch (lab-es)  +  Kibana (lab-kb)       namespace: elastic
+│  Elasticsearch (lab-es) + Kibana (lab-kb)  namespace: elastic
 ├──────────────────────────────────────────────────────────────┤
-│  Operator ECK 3.4.1                        namespace: elastic-system
+│  Operator ECK 3.4.1                 namespace: elastic-system
 ├──────────────────────────────────────────────────────────────┤
 │  Kubernetes 1.31 (kubeadm) · Calico · local-path · metrics-server
 ├──────────────────────────────────────────────────────────────┤
@@ -136,12 +135,7 @@ Kubernetes e Elasticsearch fazem exigências específicas ao sistema operacional
 | **`vm.max_map_count=1048576`** | Exigência do **Elasticsearch**. O Elasticsearch usa *memory-mapped files* (`mmap`) para acessar os índices, e cada segmento consome áreas de mapeamento de memória. O padrão do Linux (65530) é baixo demais: para o Elasticsearch 8.16 ou superior, o valor exigido é **1048576** |
 | **containerd** | O runtime que de fato executa os containers. É configurado com `SystemdCgroup = true`, alinhado ao gerenciador de cgroups do Ubuntu (systemd); desalinhar isso causa instabilidade no kubelet |
 
-> **E no ECK?** A documentação do ECK oferece várias formas de aplicar o `vm.max_map_count`: direto no host, por um init container privilegiado ou por um DaemonSet. Como o laboratório tem uma única VM, aplicamos direto no host: todos os pods do Elasticsearch herdam o valor e não precisamos de containers privilegiados.
-
 ### 2.4.3 - Laboratório: preparando a VM
-
-> **Pré-requisito:** VM Ubuntu Server 22.04/24.04 LTS com 8 vCPU, 16 GB de RAM, 100 GB de disco e acesso `sudo`.
-> **Tempo estimado:** 15 a 20 minutos.
 
 #### Passo 1 — Atualizar o sistema e instalar utilitários
 
@@ -149,8 +143,6 @@ Kubernetes e Elasticsearch fazem exigências específicas ao sistema operacional
 sudo apt-get update && sudo apt-get upgrade -y
 sudo apt-get install -y curl gnupg apt-transport-https ca-certificates conntrack socat
 ```
-
-**Resultado esperado:** os pacotes são instalados (ou aparecem como `already the newest version`) sem erros.
 
 #### Passo 2 — Definir o hostname
 
@@ -273,7 +265,7 @@ systemctl is-active containerd
 active
 ```
 
-> Se o `grep` não mostrar `SystemdCgroup = true`, a versão do containerd instalada gerou o arquivo com outra estrutura. Abra `/etc/containerd/config.toml`, localize a seção de opções do runtime `runc` e ajuste o valor manualmente antes de seguir. ⚠️ VALIDAR (comportamento do `sed` com o containerd 2.x não confirmado)
+> Se o `grep` não mostrar `SystemdCgroup = true`, a versão do containerd instalada gerou o arquivo com outra estrutura. Abra `/etc/containerd/config.toml`, localize a seção de opções do runtime `runc` e ajuste o valor manualmente antes de seguir. ⚠
 
 #### Checklist da Etapa 1
 
@@ -349,12 +341,9 @@ No laboratório, **um único nó acumula os dois papéis**. Por padrão, o contr
 | **metrics-server** | Coleta uso de CPU e memória de nós e pods, usado pelo `kubectl top` |
 | **Helm** | O "gerenciador de pacotes" do Kubernetes. Instala o operator ECK a partir do chart oficial da Elastic |
 
-> **E no ECK?** O ECK aceita dois tipos de volume: **locais** (presos a um nó, como os do `local-path`) e **de rede** (podem ser reanexados em outro nó). Os locais costumam ter bom desempenho, mas se o nó cair o pod fica `Pending` até o nó voltar. No laboratório de um nó isso não faz diferença; em produção, a escolha do armazenamento é uma decisão importante.
+> O ECK aceita dois tipos de volume: **locais** (presos a um nó, como os do `local-path`) e **de rede** (podem ser reanexados em outro nó). Os locais costumam ter bom desempenho, mas se o nó cair o pod fica `Pending` até o nó voltar. No laboratório de um nó isso não faz diferença; em produção, a escolha do armazenamento é uma decisão importante.
 
 ### 2.5.3 - Laboratório: instalando o Kubernetes
-
-> **Pré-requisito:** Etapa 1 concluída, com o checklist todo **OK**.
-> **Tempo estimado:** 30 a 45 minutos.
 
 #### Passo 1 — Definir as versões do laboratório
 
@@ -615,9 +604,9 @@ O bloco central do manifesto é o **`nodeSets`**: uma lista de grupos de nós co
 | `podTemplate` | Personalização do pod: recursos de CPU e memória, variáveis de ambiente (como `ES_JAVA_OPTS`), afinidade, tolerâncias |
 | `volumeClaimTemplates` | O disco (PVC) de cada nó. O nome do volume deve ser sempre `elasticsearch-data` |
 
-**Memória e heap.** O operator calcula o heap da JVM automaticamente a partir de `resources.limits.memory`. A variável `ES_JAVA_OPTS` sobrescreve esse cálculo. No laboratório fixamos o heap em 2 GB (`-Xms2g -Xmx2g`), metade do limite de 4 GB do container: a outra metade fica para o cache de arquivos do sistema operacional, usado pelo Lucene. Duas regras continuam valendo como em qualquer instalação: `-Xms` igual a `-Xmx` e heap de no máximo 50% da memória do container.
+**Memória e heap:** O operator calcula o heap da JVM automaticamente a partir de `resources.limits.memory`. A variável `ES_JAVA_OPTS` sobrescreve esse cálculo. No laboratório fixamos o heap em 2 GB (`-Xms2g -Xmx2g`), metade do limite de 4 GB do container: a outra metade fica para o cache de arquivos do sistema operacional, usado pelo Lucene. Duas regras continuam valendo como em qualquer instalação: `-Xms` igual a `-Xmx` e heap de no máximo 50% da memória do container.
 
-**CPU.** O manifesto pede 1 CPU (`requests.cpu: "1"`) e não define limite de CPU. Sem limite, o Elasticsearch pode usar todos os núcleos do nó em momentos de pico, o que é conveniente no laboratório.
+**CPU:** O manifesto pede 1 CPU (`requests.cpu: "1"`) e não define limite de CPU. Sem limite, o Elasticsearch pode usar todos os núcleos do nó em momentos de pico, o que é conveniente no laboratório.
 
 ### 2.6.5 - Segurança por padrão
 
@@ -640,9 +629,6 @@ Os Services criados pelo operator são do tipo `ClusterIP`: só são acessíveis
 | **Ingress** | Roteador HTTP(S) com nome de host | Produção, com vários serviços atrás de um mesmo endereço |
 
 ### 2.6.7 - Laboratório: instalando o operator e implantando o Elastic Stack
-
-> **Pré-requisito:** Etapa 2 concluída.
-> **Tempo estimado:** 30 a 40 minutos.
 
 #### Passo 1 — Instalar o operator ECK com Helm
 
@@ -680,13 +666,6 @@ logstashes.logstash.k8s.elastic.co                     2026-08-07T12:48:58Z
 packageregistries.packageregistry.k8s.elastic.co       2026-08-07T12:48:58Z
 stackconfigpolicies.stackconfigpolicy.k8s.elastic.co   2026-08-07T12:48:58Z
 ```
-
-> **Alternativa sem Helm (apenas referência, não execute se já instalou com Helm):**
->
-> ```bash
-> kubectl create -f https://download.elastic.co/downloads/eck/${ECK_VERSION}/crds.yaml
-> kubectl apply -f https://download.elastic.co/downloads/eck/${ECK_VERSION}/operator.yaml
-> ```
 
 #### Passo 2 — Criar o namespace do laboratório
 
@@ -972,13 +951,8 @@ kubectl -n ${LAB_NAMESPACE} port-forward --address 0.0.0.0 service/lab-kb-kb-htt
 No navegador, abra:
 
 - **VM remota (nuvem):** `https://<IP_DA_VM>:5601`
-- **VM local (VirtualBox, KVM etc.):** `https://localhost:5601` ou `https://<IP_DA_VM>:5601`
 
 Aceite o aviso de certificado autoassinado e faça login com o usuário **`elastic`** e a senha obtida no Passo 8.
-
-**Resultado esperado:** a página inicial do Kibana.
-
-> O `--address 0.0.0.0` expõe o Kibana em todas as interfaces da VM. Em uma VM na internet, restrinja o acesso à porta 5601 no firewall para o seu IP.
 
 #### Passo 12 — Carregar os dados de exemplo
 
