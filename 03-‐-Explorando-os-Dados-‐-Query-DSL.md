@@ -51,10 +51,6 @@ No navegador, abra `https://<IP_DA_VM>:5601`, aceite o aviso de certificado auto
 GET /_cluster/health
 ```
 
-**Resultado esperado:** `"cluster_name": "lab-es"` e `"status": "green"`.
-
-> **Por que 0 réplicas nos índices deste capítulo?** O cluster do laboratório tem um único nó, e o Elasticsearch nunca coloca a réplica no mesmo nó do shard primário. Um índice com réplicas ficaria com status `yellow`. Por isso os índices deste capítulo são criados com `"number_of_replicas": 0`. Em produção, com vários nós, mantenha pelo menos 1 réplica.
-
 ### Criando o índice
 
 O índice `cadastro_clientes` será usado ao longo de toda esta seção. Ao criá-lo com um mapping explícito, garantimos que cada campo seja tratado com o tipo correto desde o início.
