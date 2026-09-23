@@ -1,7 +1,3 @@
-# 01 – Introdução ao Elastic Stack
-
----
-
 ## 1.1 - História, evolução e futuro
 
 O Elastic Stack, anteriormente conhecido como ELK Stack, é um conjunto de ferramentas criado pela empresa Elastic que, usadas em conjunto, formam uma plataforma completa para buscar, analisar e visualizar grandes volumes de dados. Ao longo dos anos, a stack foi crescendo em produtos e casos de uso, e segue em constante evolução, com foco cada vez maior em inteligência artificial e busca semântica.
