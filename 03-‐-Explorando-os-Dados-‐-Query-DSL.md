@@ -38,10 +38,14 @@ PASSWORD=$(kubectl -n elastic get secret lab-es-es-elastic-user \
 echo "Senha do elastic: $PASSWORD"
 
 pkill -f "port-forward.*5601" || true
-kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 &
+nohup kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 > /tmp/pf-kibana.log 2>&1 &
+sleep 2
+cat /tmp/pf-kibana.log
 ```
 
 **Resultado esperado:** a senha do usuário `elastic` e a mensagem `Forwarding from 0.0.0.0:5601 -> 5601`.
+
+> O túnel fica ligado ao pod do Kibana que estava rodando quando ele foi aberto. Se esse pod for reiniciado ou recriado, o túnel cai e o Kibana deixa de responder no navegador: execute este bloco novamente.
 
 No navegador, abra `https://<IP_DA_VM>:5601`, aceite o aviso de certificado autoassinado e faça login com o usuário **`elastic`** e a senha exibida. Depois abra o **Console**: procure **Dev Tools** no menu de navegação ou digite `Console` na barra de busca global.
 
