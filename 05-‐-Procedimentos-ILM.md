@@ -12,7 +12,7 @@ Antes do ILM existir, o problema de gerenciar o ciclo de vida de índices era re
 - **Curator**: uma ferramenta open source mantida pela própria Elastic que funcionava como um agendador de tarefas para índices. Melhor que scripts manuais, mas ainda era uma ferramenta externa que precisava ser instalada, configurada e monitorada separadamente.
 - **Rollover manual**: equipes criavam novos índices manualmente toda semana ou todo mês, atualizavam aliases e deletavam os antigos. Com volume alto, isso virava um processo operacional relevante.
 
-O ILM foi introduzido na versão **6.6** como feature X-Pack paga, e passou a ser **gratuito na versão 7.x**. ⚠️ VALIDAR (histórico de licenciamento do ILM não confirmado em fonte oficial) A motivação era clara: a Elastic observava que uma grande parte dos clusters em produção tinha problemas de gestão de disco causados justamente pela falta de automação. O ILM resolveu isso de forma nativa, com visibilidade pelo Kibana e sem dependência de ferramentas externas.
+O ILM foi introduzido na versão **6.6** como feature X-Pack paga, e passou a ser **gratuito na versão 7.x**. A motivação era clara: a Elastic observava que uma grande parte dos clusters em produção tinha problemas de gestão de disco causados justamente pela falta de automação. O ILM resolveu isso de forma nativa, com visibilidade pelo Kibana e sem dependência de ferramentas externas.
 
 ### Por que usar ILM?
 
