@@ -660,7 +660,7 @@ Explicação das ações adicionais em relação ao Lab 1:
 - **`allocate: number_of_replicas`** no warm e no cold: controla o número de réplicas em cada fase. No laboratório, com um node por tier, as duas fases usam `0`. Em produção, o comum é manter `1` réplica no warm (leitura paralela e proteção contra falha) e usar `0` no cold, para economizar disco — os dados raramente são consultados nessa fase
 - **`migrate`** (injetada automaticamente) no warm e no cold: move o índice para o node warm e, depois, para o node cold
 
-> **Por que não usar 1 réplica no warm do laboratório?** A action `allocate` espera todas as cópias do índice serem alocadas antes de seguir para as próximas actions. Com um único node warm, a réplica nunca seria alocada e o ILM ficaria parado nessa etapa. ⚠️ VALIDAR (comportamento da action `allocate` com réplica sem node disponível a confirmar no laboratório)
+> **Por que não usar 1 réplica no warm do laboratório?** A action `allocate` espera todas as cópias do índice serem alocadas antes de seguir para as próximas actions. Com um único node warm, a réplica nunca seria alocada e o ILM ficaria parado nessa etapa.
 
 ### Passo 2 — Criar o index template
 
@@ -1226,7 +1226,7 @@ kubectl apply -n elastic -f manifests/elasticsearch.yaml
 kubectl -n elastic get pods -w
 ```
 
-**Resultado esperado:** o operator reinicia o `lab-es-es-default-0` (que volta a ter todos os papéis) e, depois de migrar os dados, remove os pods `lab-es-es-node2-0` e `lab-es-es-node3-0`. Pressione `Ctrl+C` quando só restar o `lab-es-es-default-0` com `1/1 Running`. ⚠️ VALIDAR (sequência a confirmar no laboratório)
+**Resultado esperado:** o operator reinicia o `lab-es-es-default-0` (que volta a ter todos os papéis) e, depois de migrar os dados, remove os pods `lab-es-es-node2-0` e `lab-es-es-node3-0`. Pressione `Ctrl+C` quando só restar o `lab-es-es-default-0` com `1/1 Running`.
 
 ### Passo 3 — Verificar
 
