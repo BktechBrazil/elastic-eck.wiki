@@ -144,7 +144,7 @@ O Elasticsearch monitora o uso de disco de cada node e toma decisões de alocaç
 - **High watermark**: quando atingida, o Elasticsearch começa a mover shards existentes para outros nodes com mais espaço disponível.
 - **Flood stage**: situação crítica — o Elasticsearch bloqueia a indexação nos índices alocados nesse node para evitar corrupção de dados.
 
-> **E no ECK?** O disco de cada node é o PVC criado a partir do `volumeClaimTemplates`. Com a StorageClass `local-path` do laboratório, o volume é um diretório do próprio host e o tamanho pedido no PVC não é imposto: o Elasticsearch enxerga o espaço livre do disco da VM. ⚠️ VALIDAR (comportamento do local-path-provisioner: confirmar com `GET _cat/allocation?v` no laboratório)
+> **E no ECK?** O disco de cada node é o PVC criado a partir do `volumeClaimTemplates`. Com a StorageClass `local-path` do laboratório, o volume é um diretório do próprio host e o tamanho pedido no PVC não é imposto: o Elasticsearch enxerga o espaço livre do disco da VM.
 
 ### Alocação por atributos — Shard Allocation Awareness
 
@@ -639,7 +639,7 @@ PUT loja/_settings
 GET _cat/shards/loja?v&h=index,shard,prirep,state,node
 ```
 
-> Aqui usamos a filtragem **no nível do índice** (`index.routing.allocation.exclude._name`). A mesma configuração existe no nível do cluster (`cluster.routing.allocation.exclude._name`), mas no ECK é o operator que a usa para migrar os dados antes de remover nodes; alterá-la à mão pode conflitar com o operator. ⚠️ VALIDAR (uso da configuração de cluster pelo operator não confirmado na documentação oficial)
+> Aqui usamos a filtragem **no nível do índice** (`index.routing.allocation.exclude._name`). A mesma configuração existe no nível do cluster (`cluster.routing.allocation.exclude._name`), mas no ECK é o operator que a usa para migrar os dados antes de remover nodes; alterá-la à mão pode conflitar com o operator.
 
 **Verificar a distribuição atual de shards:**
 
@@ -850,7 +850,7 @@ kubectl -n elastic get pods -w
 kubectl -n elastic get elasticsearch lab-es
 ```
 
-**Resultado esperado:** `HEALTH green` e `NODES 3`. ⚠️ VALIDAR (tempo e ordem do rolling restart a confirmar no laboratório)
+**Resultado esperado:** `HEALTH green` e `NODES 3`.
 
 ### Passo 4 — Verificar os papéis de cada node
 
@@ -959,7 +959,7 @@ kubectl apply -n elastic -f manifests/elasticsearch.yaml
 kubectl -n elastic get pods -w
 ```
 
-**Resultado esperado:** o operator reinicia o `lab-es-es-default-0` (que volta a ter todos os papéis) e, depois de migrar os dados, remove os pods `lab-es-es-node2-0` e `lab-es-es-node3-0`. Pressione `Ctrl+C` quando só restar o `lab-es-es-default-0` com `1/1 Running`. ⚠️ VALIDAR (sequência a confirmar no laboratório)
+**Resultado esperado:** o operator reinicia o `lab-es-es-default-0` (que volta a ter todos os papéis) e, depois de migrar os dados, remove os pods `lab-es-es-node2-0` e `lab-es-es-node3-0`. Pressione `Ctrl+C` quando só restar o `lab-es-es-default-0` com `1/1 Running`.
 
 ### Passo 3 — Verificar
 
