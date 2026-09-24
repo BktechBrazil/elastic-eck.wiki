@@ -345,43 +345,14 @@ No laboratório, **um único nó acumula os dois papéis**. Por padrão, o contr
 
 ### 2.5.3 - Laboratório: instalando o Kubernetes
 
-#### Passo 1 — Definir as versões do laboratório
-
-As versões usadas nos comandos ficam em um arquivo de variáveis. O `source` no `~/.bashrc` faz as variáveis serem carregadas em todo terminal novo:
-
-```bash
-mkdir -p ~/eck-lab/manifests
-
-cat <<'EOF' > ~/eck-lab/versions.env
-# Versões fixadas do curso
-export ECK_VERSION="3.4.1"
-export STACK_VERSION="9.4.2"
-export K8S_VERSION="1.31"
-
-# Namespaces padrão do curso
-export ECK_NAMESPACE="elastic-system"
-export LAB_NAMESPACE="elastic"
-EOF
-
-grep -q 'eck-lab/versions.env' ~/.bashrc || echo 'source ~/eck-lab/versions.env' >> ~/.bashrc
-source ~/eck-lab/versions.env
-echo "ECK=$ECK_VERSION  STACK=$STACK_VERSION  K8S=$K8S_VERSION"
-```
-
-**Resultado esperado:**
-
-```
-ECK=3.4.1  STACK=9.4.2  K8S=1.31
-```
-
-#### Passo 2 — Instalar kubeadm, kubelet e kubectl
+#### Passo 1 — Instalar kubeadm, kubelet e kubectl
 
 ```bash
 sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v${K8S_VERSION}/deb/Release.key \
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key \
   | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
-echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v${K8S_VERSION}/deb/ /" \
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /" \
   | sudo tee /etc/apt/sources.list.d/kubernetes.list
 
 sudo apt-get update
@@ -400,7 +371,7 @@ kubectl version --client
 
 **Resultado esperado:** as duas versões começam com `v1.31`.
 
-#### Passo 3 — Inicializar o control plane
+#### Passo 2 — Inicializar o control plane
 
 O `--pod-network-cidr` precisa combinar com o CNI. O Calico usa `192.168.0.0/16` por padrão:
 
@@ -418,7 +389,7 @@ O `kubeadm` imprime em seguida instruções para configurar o acesso e para adic
 
 > Se o `kubeadm init` falhar no *preflight* com `conntrack not found`, instale a dependência com `sudo apt-get install -y conntrack socat` e execute o `kubeadm init` novamente.
 
-#### Passo 4 — Configurar o `kubectl`
+#### Passo 3 — Configurar o `kubectl`
 
 ```bash
 mkdir -p $HOME/.kube
@@ -435,7 +406,7 @@ NAME      STATUS     ROLES           AGE     VERSION
 eck-lab   NotReady   control-plane   3m40s   v1.31.14
 ```
 
-#### Passo 5 — Instalar a rede de pods (Calico)
+#### Passo 4 — Instalar a rede de pods (Calico)
 
 ```bash
 kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.1/manifests/tigera-operator.yaml
@@ -456,7 +427,7 @@ eck-lab   NotReady   control-plane   4m18s   v1.31.14
 eck-lab   Ready      control-plane   4m28s   v1.31.14
 ```
 
-#### Passo 6 — Permitir cargas no nó de control plane
+#### Passo 5 — Permitir cargas no nó de control plane
 
 Como só temos um nó, removemos o *taint* que bloqueia pods comuns:
 
@@ -481,7 +452,7 @@ eck-lab   Ready    control-plane   4m48s   v1.31.14
 NAMESPACE          NAME                                       READY   STATUS    RESTARTS   AGE
 ```
 
-#### Passo 7 — StorageClass dinâmica (local-path) como padrão
+#### Passo 6 — StorageClass dinâmica (local-path) como padrão
 
 O Elasticsearch precisa que os PVCs sejam atendidos automaticamente:
 
@@ -501,7 +472,7 @@ NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE
 local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  1s
 ```
 
-#### Passo 8 — Instalar o metrics-server
+#### Passo 7 — Instalar o metrics-server
 
 ```bash
 kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
@@ -519,7 +490,7 @@ kubectl top nodes
 
 **Resultado esperado:** uma linha com o uso de CPU e memória do nó `eck-lab`.
 
-#### Passo 9 — Instalar o Helm
+#### Passo 8 — Instalar o Helm
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
@@ -636,15 +607,15 @@ Os Services criados pelo operator são do tipo `ClusterIP`: só são acessíveis
 helm repo add elastic https://helm.elastic.co
 helm repo update
 helm install elastic-operator elastic/eck-operator \
-  -n ${ECK_NAMESPACE} --create-namespace --version ${ECK_VERSION}
+  -n elastic-system --create-namespace --version 3.4.1
 ```
 
 **Como verificar:**
 
 ```bash
-kubectl -n ${ECK_NAMESPACE} get pods
+kubectl -n elastic-system get pods
 kubectl get crd | grep k8s.elastic.co
-kubectl -n ${ECK_NAMESPACE} logs statefulset/elastic-operator | tail -5
+kubectl -n elastic-system logs statefulset/elastic-operator | tail -5
 ```
 
 **Resultado esperado:** o pod do operator `Running` e as CRDs do ECK registradas:
@@ -670,7 +641,7 @@ stackconfigpolicies.stackconfigpolicy.k8s.elastic.co   2026-08-07T12:48:58Z
 #### Passo 2 — Criar o namespace do laboratório
 
 ```bash
-kubectl create namespace ${LAB_NAMESPACE}
+kubectl create namespace elastic
 ```
 
 **Resultado esperado:** `namespace/elastic created`.
@@ -678,6 +649,7 @@ kubectl create namespace ${LAB_NAMESPACE}
 #### Passo 3 — Criar o manifesto do Elasticsearch
 
 ```bash
+mkdir -p ~/eck-lab/manifests
 cd ~/eck-lab
 
 cat <<'EOF' > manifests/elasticsearch.yaml
@@ -760,9 +732,9 @@ O campo `elasticsearchRef` liga o Kibana ao cluster `lab-es`. O operator configu
 #### Passo 5 — Aplicar os manifestos
 
 ```bash
-kubectl apply -n ${LAB_NAMESPACE} -f manifests/elasticsearch.yaml
-kubectl apply -n ${LAB_NAMESPACE} -f manifests/kibana.yaml
-kubectl -n ${LAB_NAMESPACE} get pods -w
+kubectl apply -n elastic -f manifests/elasticsearch.yaml
+kubectl apply -n elastic -f manifests/kibana.yaml
+kubectl -n elastic get pods -w
 ```
 
 **Resultado esperado:** os pods passam por `Pending`, `Init`, `PodInitializing` e chegam a `Running`. Aguarde os dois ficarem `1/1 Running` (1 a 3 minutos) e pressione `Ctrl+C`:
@@ -780,8 +752,8 @@ lab-kb-kb-5cc5cc5ff8-hpwv4   0/1     Running           0          4s
 Depois confira a saúde dos recursos:
 
 ```bash
-kubectl -n ${LAB_NAMESPACE} get elasticsearch
-kubectl -n ${LAB_NAMESPACE} get kibana
+kubectl -n elastic get elasticsearch
+kubectl -n elastic get kibana
 ```
 
 **Resultado esperado:**
@@ -798,7 +770,7 @@ lab-kb   green    1       9.4.2     3m
 #### Passo 6 — Explorar o que o operator criou
 
 ```bash
-kubectl -n ${LAB_NAMESPACE} get statefulset,pod,pvc,svc,secret | grep lab-
+kubectl -n elastic get statefulset,pod,pvc,svc,secret | grep lab-
 ```
 
 **Resultado esperado:** um StatefulSet, os pods do Elasticsearch e do Kibana, um PVC `Bound` de 20Gi, os Services e vários Secrets:
@@ -821,8 +793,8 @@ secret/lab-es-es-http-certs-public         Opaque   2      5m
 Para ver a configuração completa do recurso e os eventos:
 
 ```bash
-kubectl -n ${LAB_NAMESPACE} describe elasticsearch lab-es | sed -n '/Events/,$p'
-kubectl -n ${LAB_NAMESPACE} get elasticsearch lab-es -o yaml | less
+kubectl -n elastic describe elasticsearch lab-es | sed -n '/Events/,$p'
+kubectl -n elastic get elasticsearch lab-es -o yaml | less
 ```
 
 Pressione `q` para sair do `less`.
@@ -832,8 +804,8 @@ Pressione `q` para sair do `less`.
 Apague o pod do Elasticsearch e observe o Kubernetes recriá-lo:
 
 ```bash
-kubectl -n ${LAB_NAMESPACE} delete pod lab-es-es-default-0
-kubectl -n ${LAB_NAMESPACE} get pods -w
+kubectl -n elastic delete pod lab-es-es-default-0
+kubectl -n elastic get pods -w
 ```
 
 **Resultado esperado:** o pod passa por `Terminating`, é recriado (`Pending` → `Init` → `PodInitializing` → `Running`) com o **mesmo nome** e volta a usar o **mesmo PVC**, portanto com os mesmos dados. Pressione `Ctrl+C` quando ele estiver `1/1 Running`.
@@ -850,7 +822,7 @@ lab-es-es-default-0          1/1     Running           0          30s
 #### Passo 8 — Obter a senha do usuário `elastic`
 
 ```bash
-PASSWORD=$(kubectl -n ${LAB_NAMESPACE} get secret lab-es-es-elastic-user \
+PASSWORD=$(kubectl -n elastic get secret lab-es-es-elastic-user \
   -o go-template='{{.data.elastic | base64decode}}')
 echo "Senha do elastic: $PASSWORD"
 ```
@@ -865,7 +837,7 @@ Abra um túnel até o Service HTTP do Elasticsearch e consulte a saúde do clust
 
 ```bash
 pkill -f "port-forward.*9200" || true
-kubectl -n ${LAB_NAMESPACE} port-forward service/lab-es-es-http 9200 &
+kubectl -n elastic port-forward service/lab-es-es-http 9200 &
 sleep 2
 curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cluster/health?pretty"
 ```
@@ -893,8 +865,8 @@ O `pkill` encerra túneis antigos na porta 9200, o `&` deixa o `port-forward` ro
 Extraia a CA pública e o certificado do servidor do Secret criado pelo operator:
 
 ```bash
-kubectl -n ${LAB_NAMESPACE} get secret lab-es-es-http-certs-public -o go-template='{{index .data "ca.crt" | base64decode}}' > ca.crt
-kubectl -n ${LAB_NAMESPACE} get secret lab-es-es-http-certs-public -o go-template='{{index .data "tls.crt" | base64decode}}' > tls.crt
+kubectl -n elastic get secret lab-es-es-http-certs-public -o go-template='{{index .data "ca.crt" | base64decode}}' > ca.crt
+kubectl -n elastic get secret lab-es-es-http-certs-public -o go-template='{{index .data "tls.crt" | base64decode}}' > tls.crt
 ```
 
 Veja para quais nomes o certificado foi emitido (*Subject Alternative Names*):
@@ -943,7 +915,7 @@ Abra um túnel até o Service do Kibana escutando em todas as interfaces da VM, 
 
 ```bash
 pkill -f "port-forward.*5601" || true
-kubectl -n ${LAB_NAMESPACE} port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 &
+kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 &
 ```
 
 **Resultado esperado:** `Forwarding from 0.0.0.0:5601 -> 5601`.
@@ -1006,9 +978,9 @@ curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cluster/health?pretty" |
 #### Checklist da Etapa 3
 
 ```bash
-kubectl -n ${ECK_NAMESPACE} get pods
-kubectl -n ${LAB_NAMESPACE} get elasticsearch lab-es
-kubectl -n ${LAB_NAMESPACE} get kibana lab-kb
+kubectl -n elastic-system get pods
+kubectl -n elastic get elasticsearch lab-es
+kubectl -n elastic get kibana lab-kb
 curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cat/indices/kibana_sample*?v"
 ```
 
@@ -1051,7 +1023,7 @@ kubectl -n elastic get events --sort-by=.lastTimestamp | tail -20
 | Sintoma | Causa provável | Correção |
 |---|---|---|
 | Pod do Elasticsearch em `CrashLoopBackOff` logo no início; log com `max virtual memory areas vm.max_map_count [65530] is too low` | `vm.max_map_count` não aplicado no host | Refaça o Passo 5 da Etapa 1 e apague o pod para ele ser recriado: `kubectl -n elastic delete pod lab-es-es-default-0` |
-| PVC em `Pending` e pod do Elasticsearch sem agendar | Não há StorageClass padrão | Confira com `kubectl get storageclass` e refaça o Passo 7 da Etapa 2 |
+| PVC em `Pending` e pod do Elasticsearch sem agendar | Não há StorageClass padrão | Confira com `kubectl get storageclass` e refaça o Passo 6 da Etapa 2 |
 | Pod em `Pending` com `Insufficient memory` ou `Insufficient cpu` no `kubectl describe pod` | A soma dos `requests` passa do que a VM tem | Confira o consumo com `kubectl top nodes` e `kubectl top pods -n elastic`; reduza os `requests` ou remova cargas que não estão em uso |
 | Nada acontece depois do `kubectl apply` | Operator parado ou CRDs ausentes | `kubectl -n elastic-system get pods`, `kubectl -n elastic-system logs statefulset/elastic-operator \| tail -40` e `kubectl get crd \| grep k8s.elastic.co` |
 | `port-forward` com `address already in use` | Um túnel antigo ainda usa a porta | `pkill -f "port-forward" \|\| true` e abra o túnel de novo |
