@@ -837,12 +837,14 @@ Abra um túnel até o Service HTTP do Elasticsearch e consulte a saúde do clust
 
 ```bash
 pkill -f "port-forward.*9200" || true
-kubectl -n elastic port-forward service/lab-es-es-http 9200 &
+nohup kubectl -n elastic port-forward service/lab-es-es-http 9200 > /tmp/pf-elasticsearch.log 2>&1 &
 sleep 2
 curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cluster/health?pretty"
 ```
 
-O `pkill` encerra túneis antigos na porta 9200, o `&` deixa o `port-forward` rodando em segundo plano e o `sleep 2` dá tempo para o túnel abrir antes do `curl`. A opção `-k` aceita o certificado sem validá-lo (a validação é feita no próximo passo).
+O `pkill` encerra túneis antigos na porta 9200. O `nohup` com o `&` deixa o `port-forward` rodando em segundo plano mesmo que a conexão SSH com a VM caia ou seja encerrada, gravando a saída no arquivo `/tmp/pf-elasticsearch.log`. O `sleep 2` dá tempo para o túnel abrir antes do `curl`. A opção `-k` aceita o certificado sem validá-lo (a validação é feita no próximo passo).
+
+> O túnel fica ligado ao pod do Elasticsearch que estava rodando quando ele foi aberto. Se esse pod for reiniciado ou recriado (por exemplo, depois de uma mudança no manifesto do `lab-es`), o túnel cai e o `curl` passa a falhar: execute este bloco novamente.
 
 **Resultado esperado:**
 
@@ -915,10 +917,16 @@ Abra um túnel até o Service do Kibana escutando em todas as interfaces da VM, 
 
 ```bash
 pkill -f "port-forward.*5601" || true
-kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 &
+nohup kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 > /tmp/pf-kibana.log 2>&1 &
+sleep 2
+cat /tmp/pf-kibana.log
 ```
 
 **Resultado esperado:** `Forwarding from 0.0.0.0:5601 -> 5601`.
+
+O `nohup` mantém o túnel do Kibana rodando mesmo que a conexão SSH com a VM caia ou seja encerrada; a saída do `kubectl` vai para o arquivo `/tmp/pf-kibana.log`, e o `cat` mostra a mensagem de que o túnel foi aberto.
+
+> O túnel fica ligado ao pod do Kibana que estava rodando quando ele foi aberto. Se esse pod for reiniciado ou recriado, o túnel cai e o Kibana deixa de responder no navegador: execute este bloco novamente.
 
 No navegador, abra:
 
@@ -990,7 +998,7 @@ curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cat/indices/kibana_sampl
 
 ## 2.7 - Retomando o ambiente após reiniciar a VM
 
-O Kubernetes, o operator, o Elasticsearch e o Kibana voltam sozinhos quando a VM reinicia. O que **não** volta são os túneis `port-forward` e a variável `PASSWORD`, que existem só no terminal onde foram criados. Para retomar o trabalho:
+O Kubernetes, o operator, o Elasticsearch e o Kibana voltam sozinhos quando a VM reinicia. O que **não** volta são os túneis `port-forward`, que param quando a VM desliga ou quando os pods do Elasticsearch e do Kibana são recriados, e a variável `PASSWORD`, que existe só no terminal onde foi criada. Para retomar o trabalho:
 
 ```bash
 kubectl get nodes
@@ -1000,8 +1008,8 @@ PASSWORD=$(kubectl -n elastic get secret lab-es-es-elastic-user \
   -o go-template='{{.data.elastic | base64decode}}')
 
 pkill -f "port-forward" || true
-kubectl -n elastic port-forward service/lab-es-es-http 9200 &
-kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 &
+nohup kubectl -n elastic port-forward service/lab-es-es-http 9200 > /tmp/pf-elasticsearch.log 2>&1 &
+nohup kubectl -n elastic port-forward --address 0.0.0.0 service/lab-kb-kb-http 5601 > /tmp/pf-kibana.log 2>&1 &
 sleep 2
 curl -k -u "elastic:$PASSWORD" "https://localhost:9200/_cluster/health?pretty" | grep status
 ```
@@ -1027,6 +1035,7 @@ kubectl -n elastic get events --sort-by=.lastTimestamp | tail -20
 | Pod em `Pending` com `Insufficient memory` ou `Insufficient cpu` no `kubectl describe pod` | A soma dos `requests` passa do que a VM tem | Confira o consumo com `kubectl top nodes` e `kubectl top pods -n elastic`; reduza os `requests` ou remova cargas que não estão em uso |
 | Nada acontece depois do `kubectl apply` | Operator parado ou CRDs ausentes | `kubectl -n elastic-system get pods`, `kubectl -n elastic-system logs statefulset/elastic-operator \| tail -40` e `kubectl get crd \| grep k8s.elastic.co` |
 | `port-forward` com `address already in use` | Um túnel antigo ainda usa a porta | `pkill -f "port-forward" \|\| true` e abra o túnel de novo |
+| Kibana para de responder no navegador ou o `curl` na porta 9200 falha, com os pods `Running` | O pod do Kibana ou do Elasticsearch foi reiniciado e o túnel caiu | Veja o motivo em `/tmp/pf-kibana.log` ou `/tmp/pf-elasticsearch.log` e abra o túnel de novo |
 | `services "lab-kb-http" not found` | Nome do Service errado | O Service do Kibana é `lab-kb-kb-http` |
 | `curl --cacert` com `no alternative certificate subject name matches target host name 'localhost'` | O certificado não vale para `localhost` | Use `--resolve` (Passo 10 da Etapa 3) ou `-k` |
 | Cluster `yellow` | Réplicas sem um segundo nó para alocar | Em um nó só, use `number_of_replicas: 0` (Passo 13 da Etapa 3) |
