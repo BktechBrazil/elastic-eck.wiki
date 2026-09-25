@@ -1,7 +1,5 @@
 # Elastic Stack no Kubernetes com ECK
 
-**Curso BKTECH**
-
 Apostila e wiki do curso de **Elastic Stack executado sobre Kubernetes com o ECK (Elastic Cloud on Kubernetes)**. Em vez de instalar Elasticsearch e Kibana por pacotes em servidores, todo o ciclo de vida do Elastic Stack (provisionar, configurar, proteger, escalar e atualizar) é descrito em manifestos YAML e executado pelo **operator ECK**.
 
 ---
@@ -12,7 +10,7 @@ Profissionais de infraestrutura, SRE/DevOps, dados, observabilidade e segurança
 
 ## O que você vai construir
 
-Um ambiente completo do Elastic Stack em um cluster Kubernetes, montado em uma única VM, operado de ponta a ponta: instalação do Kubernetes e do operator, deploy do Elasticsearch e do Kibana, consultas, mapeamentos, ingestão de dados, dashboards, ciclo de vida de índices, machine learning, observabilidade, segurança, upgrade, dimensionamento e IA generativa.
+Um ambiente completo do Elastic Stack em um cluster Kubernetes **single-node**, montado em uma única VM, operado de ponta a ponta: instalação do Kubernetes e do operator, deploy do Elasticsearch e do Kibana, consultas, mapeamentos, ingestão de dados, dashboards, ciclo de vida de índices, machine learning, observabilidade, segurança, upgrade, dimensionamento e IA generativa.
 
 ---
 
@@ -38,49 +36,44 @@ Todos os comandos, manifestos e telas desta apostila foram escritos para as vers
 | Kubernetes | Single-node (o mesmo nó é control plane e worker), rede Calico, StorageClass `local-path`, metrics-server |
 | Ferramentas | `kubectl` e `helm` |
 
+> Os capítulos de **Machine Learning** e **Search e GenAI** são os que mais consomem memória. Rode-os com o restante do ambiente reduzido e, se possível, com a VM temporariamente em 32 GB.
+
 ---
 
 ## Como usar esta apostila
 
 - Siga os capítulos **na ordem** na primeira vez: cada laboratório parte do ambiente deixado pelo anterior.
-- Cada capítulo tem a mesma estrutura: **teoria** (seções numeradas), **laboratório** (passos com comando, resultado esperado e verificação) e, no fim, a seção **Origem do conteúdo**, que indica de onde veio cada parte do texto.
-- Os manifestos YAML dos laboratórios ficam nas pastas `manifests/` de cada módulo do repositório e são referenciados pelo caminho relativo (por exemplo, [`../02-deploy-elastic-stack-eck/manifests/elasticsearch.yaml`](../02-deploy-elastic-stack-eck/manifests/elasticsearch.yaml)).
+- Cada capítulo tem a mesma estrutura: **teoria** (seções numeradas), **laboratório** (passos com comando, resultado esperado e verificação) e, no fim, a seção **Origem do conteúdo**, com os links para a documentação oficial da Elastic sobre os temas do capítulo.
+- Tudo o que o laboratório precisa está na própria página: os comandos e os manifestos YAML (criados na VM com `cat <<'EOF'`) são copiados direto da apostila.
 - Quando algo falhar, consulte o guia [`../_assets/troubleshooting.md`](../_assets/troubleshooting.md).
 
 ### Convenções
 
 | Símbolo | Significado |
 |---|---|
-| `$ comando` | Comando executado no terminal da **VM** (host) |
+| Bloco de código com comandos de shell | Executado no terminal da **VM** (host), copiando o bloco inteiro |
 | `# comando` | Comando executado **dentro de um pod** (indicado no texto) |
 | `GET /_cluster/health` | Requisição feita no **Console** (Dev Tools) do Kibana |
-| ⚠️ VALIDAR | Trecho que ainda não foi confirmado na documentação oficial da Elastic (em revisão) |
 
 ---
 
 ## Índice
 
-| Nº | Capítulo | O que você aprende | Módulo do repositório | Status |
-|---|---|---|---|---|
-| 00 | **Home** (esta página) | Apresentação, versões, ambiente e índice | – | ✅ Em revisão |
-| 01 | [Introdução ao Elastic Stack](01-Introducao-ao-Elastic-Stack.md) | História, produtos, opções de implantação, o que é o ECK, licenças e conceitos fundamentais | – (conceitual) | ✅ Em revisão |
-| 02 | [Preparação do Ambiente](02-Preparacao-do-Ambiente.md) | Preparar a VM: swap, módulos de kernel, `sysctl`, `vm.max_map_count`, containerd | [00-preparacao-ambiente](../00-preparacao-ambiente/) | 🕓 A escrever |
-| 03 | [Instalação do Kubernetes e do Operator ECK](03-Instalacao-do-Kubernetes-e-do-ECK.md) | `kubeadm`, Calico, StorageClass, metrics-server, Helm, operator ECK e quickstart | [01-instalacao-kubernetes](../01-instalacao-kubernetes/) | 🕓 A escrever |
-| 04 | [Deploy do Elastic Stack com ECK](04-Deploy-do-Elastic-Stack-com-ECK.md) | Arquitetura do Elasticsearch, objetos criados pelo operator, `nodeSets`, TLS, Secrets, acesso e dados de exemplo | [02-deploy-elastic-stack-eck](../02-deploy-elastic-stack-eck/) | 🕓 A escrever |
-| 05 | [Explorando os Dados: Query DSL](05-Query-DSL.md) | CRUD, bulk, consultas, filtros e agregações | [03-query-dsl](../03-query-dsl/) | 🕓 A escrever |
-| 06 | [Índice, Nós, Shards e Segments](06-Indice-Nos-Shards-e-Segments.md) | Papéis de nó como `nodeSets`, shards, réplicas, segments, alocação | [04-nos-shards-segments-eck](../04-nos-shards-segments-eck/) | 🕓 A escrever |
-| 07 | [Index Settings: Mapping, Analyzers e Aliases](07-Index-Settings-Mapping-Analyzers-e-Aliases.md) | Mappings, dynamic templates, analyzers, normalizers, aliases, reindex | [05-index-settings-mapping](../05-index-settings-mapping/) | 🕓 A escrever |
-| 08 | [Ingestão de Dados](08-Ingestao-de-Dados.md) | Ingest pipelines, Beats, Logstash e Elastic Agent (standalone e Fleet) como recursos do ECK | [06-ingestao-dados-eck](../06-ingestao-dados-eck/) | 🕓 A escrever |
-| 09 | [Kibana: Visualização e Gestão](09-Kibana.md) | Data views, Discover, KQL, Lens, dashboards, saved objects, usuários e roles | [07-kibana-dashboards](../07-kibana-dashboards/) | 🕓 A escrever |
-| 10 | [Index Lifecycle Management (ILM)](10-ILM.md) | Fases, rollover, data streams e arquitetura hot-warm com `nodeSets` | [08-ilm-eck](../08-ilm-eck/) | 🕓 A escrever |
-| 11 | [Machine Learning](11-Machine-Learning.md) | Nó de ML, trial Enterprise, detecção de anomalias | [09-machine-learning](../09-machine-learning/) | 🕓 A escrever |
-| 12 | [Observabilidade](12-Observabilidade.md) | Logs, métricas e APM no ECK | – (novo, a partir do Curso Self-Managed) | 🕓 A escrever |
-| 13 | [Security](13-Security.md) | SIEM, regras de detecção, Timeline e MITRE ATT&CK | – (novo, a partir do Curso Self-Managed) | 🕓 A escrever |
-| 14 | [Migração e Upgrade](14-Migracao-e-Upgrade.md) | Upgrade do operator e rolling upgrade do Stack para 9.4.4 | [10-migracao-upgrade-eck](../10-migracao-upgrade-eck/) | 🕓 A escrever |
-| 15 | [Capacity Plan](15-Capacity-Plan.md) | Requests e limits, heap, escala e `ElasticsearchAutoscaler` | [11-capacity-plan-eck](../11-capacity-plan-eck/) | 🕓 A escrever |
-| 16 | [Search e GenAI](16-Search-e-GenAI.md) | Busca semântica, LLM local no cluster, Playground e Agent Builder | [12-genai-eck](../12-genai-eck/) | 🕓 A escrever |
-
-> ⚠️ **Índice provisório.** A numeração e os nomes dos capítulos 02 a 16 são uma proposta e podem mudar na validação. Os links dos capítulos ainda não escritos só funcionarão quando as páginas forem criadas.
+| Nº | Capítulo | O que você aprende | Módulo do repositório |
+|---|---|---|---|
+| 00 | **Home** (esta página) | Apresentação, versões, ambiente e índice | – |
+| 01 | [Introdução ao Elastic Stack](01-Introducao-ao-Elastic-Stack.md) | História, produtos, opções de implantação, o que é o ECK, licenças e conceitos fundamentais | – (conceitual) |
+| 02 | [Instalação e Configuração do Elastic Stack](02-Instalacao-e-Configuracao-do-Elastic-Stack.md) | Arquitetura do Elasticsearch; preparação da VM; Kubernetes com `kubeadm`, Calico, StorageClass, metrics-server e Helm; operator ECK; deploy do Elasticsearch e do Kibana; TLS, Secrets, acesso e dados de exemplo | [00-preparacao-ambiente](../00-preparacao-ambiente/) · [01-instalacao-kubernetes](../01-instalacao-kubernetes/) · [02-deploy-elastic-stack-eck](../02-deploy-elastic-stack-eck/) |
+| 03 | [Explorando os Dados: Query DSL](03-Query-DSL.md) | CRUD, bulk, consultas, filtros e agregações | [03-query-dsl](../03-query-dsl/) |
+| 04 | [Índice, Nós, Shards e Segments](04-Indice-Nos-Shards-e-Segments.md) | Papéis de nó como `nodeSets`, shards, réplicas, segments, alocação, awareness e tiers com o `lab-es` em 3 nodes | [04-nos-shards-segments-eck](../04-nos-shards-segments-eck/) |
+| 05 | [Index Lifecycle Management (ILM)](05-ILM.md) | Fases, rollover, data streams e movimentação entre os tiers hot, warm e cold do `lab-es` | [08-ilm-eck](../08-ilm-eck/) |
+| 06 | [Index Settings: Mapping, Analyzers e Aliases](06-Index-Settings-Mapping-Analyzers-e-Aliases.md) | Mappings, dynamic templates, analyzers, normalizers, aliases, reindex | [05-index-settings-mapping](../05-index-settings-mapping/) |
+| 07 | [Ingestão de Dados](07-Ingestao-de-Dados.md) | Ingest pipelines, Beats, Logstash e Elastic Agent (standalone e Fleet) como recursos do ECK | [06-ingestao-dados-eck](../06-ingestao-dados-eck/) |
+| 08 | [Kibana e Machine Learning](08-Kibana-e-Machine-Learning.md) | Data views, Discover, KQL, Lens, dashboards, saved objects, Canvas, Maps, detecção de anomalias com ML, usuários e roles, Stack Monitoring e alertas | [07-kibana-dashboards](../07-kibana-dashboards/) · [09-machine-learning](../09-machine-learning/) |
+| 09 | [Observabilidade](09-Observabilidade.md) | Pilares da observabilidade, logs e métricas do cluster Kubernetes, Infrastructure, alertas, APM Server (`ApmServer`) e instrumentação de uma aplicação | – (a partir do Curso Self-Managed, com manifestos de [06-ingestao-dados-eck](../06-ingestao-dados-eck/)) |
+| 10 | [Security](10-Security.md) | Elastic Security (SIEM, regras de detecção, Timeline, Cases, MITRE ATT&CK) e segurança do cluster no ECK (TLS, credenciais gerenciadas, rotação, usuários e roles) | – (a partir do Curso Self-Managed) |
+| 11 | [Migração, Upgrade e Capacity Plan](11-Migracao-Upgrade-e-Capacity-Plan.md) | Snapshot antes do upgrade, rolling upgrade do Stack para 9.4.4, upgrade do operator, dimensionamento de shards, memória, CPU e disco, requests e limits, escala vertical e horizontal e `ElasticsearchAutoscaler` | [10-migracao-upgrade-eck](../10-migracao-upgrade-eck/) · [11-capacity-plan-eck](../11-capacity-plan-eck/) |
+| 12 | [Search e GenAI](12-Search-e-GenAI.md) | BM25, ELSER, E5, `semantic_text`, busca híbrida com RRF, RAG, Cloud Connect e EIS, AI Assistant, Agent Builder, Playground e LLM local (Ollama) no cluster | [12-genai-eck](../12-genai-eck/) |
 
 ---
 
@@ -90,3 +83,9 @@ Todos os comandos, manifestos e telas desta apostila foram escritos para as vers
 - Documentação da Elastic: [elastic.co/docs](https://www.elastic.co/docs)
 - Notas de versão: [elastic.co/docs/release-notes](https://www.elastic.co/docs/release-notes)
 - Repositório do ECK (exemplos e issues): [github.com/elastic/cloud-on-k8s](https://github.com/elastic/cloud-on-k8s)
+
+---
+
+*Material didático da BKTech. Elasticsearch, Kibana, Logstash, Beats, Elastic Agent e ECK são marcas da Elastic N.V.*
+
+---
