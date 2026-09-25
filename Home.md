@@ -25,7 +25,7 @@ Todos os comandos, manifestos e telas desta apostila foram escritos para as vers
 | Kubernetes | **1.31** (vanilla, instalado com `kubeadm`) |
 | Namespaces | `elastic-system` (operator) · `elastic` (clusters do curso) |
 
-> As versões ficam centralizadas no arquivo [`../_assets/versions.env`](../_assets/versions.env) do repositório.
+> As versões ficam centralizadas no arquivo [`_assets/versions.env`](https://github.com/BktechBrazil/elastic-eck/blob/main/_assets/versions.env) do repositório.
 
 ## Ambiente de laboratório
 
@@ -45,7 +45,7 @@ Todos os comandos, manifestos e telas desta apostila foram escritos para as vers
 - Siga os capítulos **na ordem** na primeira vez: cada laboratório parte do ambiente deixado pelo anterior.
 - Cada capítulo tem a mesma estrutura: **teoria** (seções numeradas), **laboratório** (passos com comando, resultado esperado e verificação) e, no fim, a seção **Origem do conteúdo**, com os links para a documentação oficial da Elastic sobre os temas do capítulo.
 - Tudo o que o laboratório precisa está na própria página: os comandos e os manifestos YAML (criados na VM com `cat <<'EOF'`) são copiados direto da apostila.
-- Quando algo falhar, consulte o guia [`../_assets/troubleshooting.md`](../_assets/troubleshooting.md).
+- Quando algo falhar, consulte o guia [`_assets/troubleshooting.md`](https://github.com/BktechBrazil/elastic-eck/blob/main/_assets/troubleshooting.md).
 
 ### Convenções
 
@@ -62,18 +62,18 @@ Todos os comandos, manifestos e telas desta apostila foram escritos para as vers
 | Nº | Capítulo | O que você aprende | Módulo do repositório |
 |---|---|---|---|
 | 00 | **Home** (esta página) | Apresentação, versões, ambiente e índice | – |
-| 01 | [Introdução ao Elastic Stack](01-Introducao-ao-Elastic-Stack.md) | História, produtos, opções de implantação, o que é o ECK, licenças e conceitos fundamentais | – (conceitual) |
-| 02 | [Instalação e Configuração do Elastic Stack](02-Instalacao-e-Configuracao-do-Elastic-Stack.md) | Arquitetura do Elasticsearch; preparação da VM; Kubernetes com `kubeadm`, Calico, StorageClass, metrics-server e Helm; operator ECK; deploy do Elasticsearch e do Kibana; TLS, Secrets, acesso e dados de exemplo | [00-preparacao-ambiente](../00-preparacao-ambiente/) · [01-instalacao-kubernetes](../01-instalacao-kubernetes/) · [02-deploy-elastic-stack-eck](../02-deploy-elastic-stack-eck/) |
-| 03 | [Explorando os Dados: Query DSL](03-Query-DSL.md) | CRUD, bulk, consultas, filtros e agregações | [03-query-dsl](../03-query-dsl/) |
-| 04 | [Índice, Nós, Shards e Segments](04-Indice-Nos-Shards-e-Segments.md) | Papéis de nó como `nodeSets`, shards, réplicas, segments, alocação, awareness e tiers com o `lab-es` em 3 nodes | [04-nos-shards-segments-eck](../04-nos-shards-segments-eck/) |
-| 05 | [Index Lifecycle Management (ILM)](05-ILM.md) | Fases, rollover, data streams e movimentação entre os tiers hot, warm e cold do `lab-es` | [08-ilm-eck](../08-ilm-eck/) |
-| 06 | [Index Settings: Mapping, Analyzers e Aliases](06-Index-Settings-Mapping-Analyzers-e-Aliases.md) | Mappings, dynamic templates, analyzers, normalizers, aliases, reindex | [05-index-settings-mapping](../05-index-settings-mapping/) |
-| 07 | [Ingestão de Dados](07-Ingestao-de-Dados.md) | Ingest pipelines, Beats, Logstash e Elastic Agent (standalone e Fleet) como recursos do ECK | [06-ingestao-dados-eck](../06-ingestao-dados-eck/) |
-| 08 | [Kibana e Machine Learning](08-Kibana-e-Machine-Learning.md) | Data views, Discover, KQL, Lens, dashboards, saved objects, Canvas, Maps, detecção de anomalias com ML, usuários e roles, Stack Monitoring e alertas | [07-kibana-dashboards](../07-kibana-dashboards/) · [09-machine-learning](../09-machine-learning/) |
-| 09 | [Observabilidade](09-Observabilidade.md) | Pilares da observabilidade, logs e métricas do cluster Kubernetes, Infrastructure, alertas, APM Server (`ApmServer`) e instrumentação de uma aplicação | – |
-| 10 | [Security](10-Security.md) | Elastic Security (SIEM, regras de detecção, Timeline, Cases, MITRE ATT&CK) e segurança do cluster no ECK (TLS, credenciais gerenciadas, rotação, usuários e roles) | – |
-| 11 | [Migração, Upgrade e Capacity Plan](11-Migracao-Upgrade-e-Capacity-Plan.md) | Snapshot antes do upgrade, rolling upgrade do Stack para 9.4.4, upgrade do operator, dimensionamento de shards, memória, CPU e disco, requests e limits, escala vertical e horizontal e `ElasticsearchAutoscaler` | [10-migracao-upgrade-eck](../10-migracao-upgrade-eck/) · [11-capacity-plan-eck](../11-capacity-plan-eck/) |
-| 12 | [Search e GenAI](12-Search-e-GenAI.md) | BM25, ELSER, E5, `semantic_text`, busca híbrida com RRF, RAG, Cloud Connect e EIS, AI Assistant, Agent Builder, Playground e LLM local (Ollama) no cluster | [12-genai-eck](../12-genai-eck/) |
+| 01 | [01 ‐ Introdução ao Elastic Stack](https://github.com/BktechBrazil/elastic-eck/wiki/01-%E2%80%90-Introdu%C3%A7%C3%A3o-ao-Elastic-Stack) | História, produtos, opções de implantação, o que é o ECK, licenças e conceitos fundamentais | – |
+| 02 | [02 ‐ Instalação e Configuração do Elastic Stack](https://github.com/BktechBrazil/elastic-eck/wiki/02-%E2%80%90-Instala%C3%A7%C3%A3o-e-Configura%C3%A7%C3%A3o-do-Elastic-Stack) | Arquitetura do Elasticsearch; preparação da VM; Kubernetes com `kubeadm`, Calico, StorageClass, metrics-server e Helm; operator ECK; deploy do Elasticsearch e do Kibana; TLS, Secrets, acesso e dados de exemplo | [00-preparacao-ambiente](https://github.com/BktechBrazil/elastic-eck/tree/main/00-preparacao-ambiente) · [01-instalacao-kubernetes](https://github.com/BktechBrazil/elastic-eck/tree/main/01-instalacao-kubernetes) · [02-deploy-elastic-stack-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/02-deploy-elastic-stack-eck) |
+| 03 | [03 ‐ Explorando os Dados ‐ Query DSL](https://github.com/BktechBrazil/elastic-eck/wiki/03-%E2%80%90-Explorando-os-Dados-%E2%80%90-Query-DSL) | CRUD, bulk, consultas, filtros e agregações | [03-query-dsl](https://github.com/BktechBrazil/elastic-eck/tree/main/03-query-dsl) |
+| 04 | [04 ‐ Entendendo Índice, Shards e Segments no Elasticsearch](https://github.com/BktechBrazil/elastic-eck/wiki/04-%E2%80%90-Entendendo-%C3%8Dndice,-Shards-e-Segments-no-Elasticsearch) | Papéis de nó como `nodeSets`, shards, réplicas, segments, alocação, awareness e tiers com o `lab-es` em 3 nodes | [04-nos-shards-segments-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/04-nos-shards-segments-eck) |
+| 05 | [05 ‐ Procedimentos ILM](https://github.com/BktechBrazil/elastic-eck/wiki/05-%E2%80%90-Procedimentos-ILM) | Fases, rollover, data streams e movimentação entre os tiers hot, warm e cold do `lab-es` | [08-ilm-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/08-ilm-eck) |
+| 06 | [06 ‐ Index Settings ‐ Entendendo Mapping, Analyzers e Aliases](https://github.com/BktechBrazil/elastic-eck/wiki/06-%E2%80%90-Index-Settings-%E2%80%90-Entendendo-Mapping,-Analyzers-e-Aliases) | Mappings, dynamic templates, analyzers, normalizers, aliases, reindex | [05-index-settings-mapping](https://github.com/BktechBrazil/elastic-eck/tree/main/05-index-settings-mapping) |
+| 07 | [07 ‐ Ingestão de Dados no Elasticsearch](https://github.com/BktechBrazil/elastic-eck/wiki/07-%E2%80%90-Ingest%C3%A3o-de-Dados-no-Elasticsearch) | Ingest pipelines, Beats, Logstash e Elastic Agent (standalone e Fleet) como recursos do ECK | [06-ingestao-dados-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/06-ingestao-dados-eck) |
+| 08 | [08 ‐ Kibana: Visualização de dados, Gerenciamento da Stack e Machine Learning](https://github.com/BktechBrazil/elastic-eck/wiki/08-%E2%80%90-Kibana:-Visualiza%C3%A7%C3%A3o-de-dados,-Gerenciamento-da-Stack-e-Machine-Learning) | Data views, Discover, KQL, Lens, dashboards, saved objects, Canvas, Maps, detecção de anomalias com ML, usuários e roles, Stack Monitoring e alertas | [07-kibana-dashboards](https://github.com/BktechBrazil/elastic-eck/tree/main/07-kibana-dashboards) · [09-machine-learning](https://github.com/BktechBrazil/elastic-eck/tree/main/09-machine-learning) |
+| 09 | [09 ‐ Observabilidade](https://github.com/BktechBrazil/elastic-eck/wiki/09-%E2%80%90-Observabilidade) | Pilares da observabilidade, logs e métricas do cluster Kubernetes, Infrastructure, alertas, APM Server (`ApmServer`) e instrumentação de uma aplicação | – |
+| 10 | [10 ‐ Segurança](https://github.com/BktechBrazil/elastic-eck/wiki/10-%E2%80%90-Seguran%C3%A7a) | Elastic Security (SIEM, regras de detecção, Timeline, Cases, MITRE ATT&CK) e segurança do cluster no ECK (TLS, credenciais gerenciadas, rotação, usuários e roles) | – |
+| 11 | [11 ‐ Migração, Upgrade e Capacity Plan](https://github.com/BktechBrazil/elastic-eck/wiki/11-%E2%80%90-Migra%C3%A7%C3%A3o,-Upgrade-e-Capacity-Plan) | Snapshot antes do upgrade, rolling upgrade do Stack para 9.4.4, upgrade do operator, dimensionamento de shards, memória, CPU e disco, requests e limits, escala vertical e horizontal e `ElasticsearchAutoscaler` | [10-migracao-upgrade-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/10-migracao-upgrade-eck) · [11-capacity-plan-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/11-capacity-plan-eck) |
+| Bônus | [12 ‐ Search e GenAI](https://github.com/BktechBrazil/elastic-eck/wiki/12-%E2%80%90-Search-e-GenAI) | BM25, ELSER, E5, `semantic_text`, busca híbrida com RRF, RAG, Cloud Connect e EIS, AI Assistant, Agent Builder, Playground e LLM local (Ollama) no cluster | [12-genai-eck](https://github.com/BktechBrazil/elastic-eck/tree/main/12-genai-eck) |
 
 ---
 
