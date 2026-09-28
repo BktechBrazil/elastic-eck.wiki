@@ -536,7 +536,7 @@ GET /logstash-lab-*/_search
 {
   "size": 1,
   "query": {
-    "term": { "origem": "logstash-lab" }
+    "term": { "origem.keyword": "logstash-lab" }
   }
 }
 ```
