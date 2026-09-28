@@ -310,14 +310,7 @@ Confira a quantidade de eventos:
 GET /filebeat-*/_count
 ```
 
-### Passo 4 — Explorar no Discover
-
-1. No menu do Kibana, abra **Discover**.
-2. No seletor de data views (canto superior esquerdo), clique em **Create a data view**.
-3. Preencha **Name** com `filebeat`, **Index pattern** com `filebeat-*` e **Timestamp field** com `@timestamp`. Clique em **Save data view to Kibana**.
-4. Explore os logs. Filtre pelos pods do próprio curso, por exemplo com `kubernetes.namespace : "elastic"` na barra de busca.
-
-### Passo 5 — Remover o Filebeat
+### Passo 4 — Remover o Filebeat
 
 ```bash
 kubectl delete -f manifests/filebeat.yaml
