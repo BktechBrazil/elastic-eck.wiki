@@ -942,8 +942,6 @@ EOF
 - `xpack.management.elasticsearch.*`: onde e com qual usuário o Logstash busca os pipelines. Os valores vêm das variáveis `LAB_ES_ES_*`, criadas pelo operator. A documentação do Logstash pede um usuário com os papéis `logstash_admin` e `logstash_system`; o papel que o operator cria para o Logstash (`eck_logstash_user_role`) inclui os privilégios `manage_logstash_pipelines` e `monitor`;
 - o volume `air-quality-csv` monta o ConfigMap: o CSV aparece em `/usr/share/logstash/datasets/air_quality.csv`.
 
-> ⚠️ VALIDAR: a documentação do ECK não traz um exemplo de Centralized Pipeline Management. A configuração acima segue as opções do `logstash.yml` documentadas para o Logstash e o uso das variáveis `LAB_ES_ES_*`; confirme no laboratório que o Logstash se conecta e carrega o pipeline com o usuário criado pelo operator.
-
 ```bash
 kubectl apply -f manifests/logstash-cpm.yaml
 kubectl -n elastic get pods -w
@@ -1016,8 +1014,6 @@ Clique em **Create and deploy**:
 ![image](https://github.com/BktechBrazil/elasticstacktotal/assets/101340293/07db17e0-6b3c-456d-ba3f-d3298c49e4cb)
 
 O Logstash detectará o novo pipeline automaticamente e iniciará a ingestão do CSV.
-
-> ⚠️ VALIDAR: conferir no laboratório se as variáveis `${LAB_ES_ES_*}` são resolvidas em um pipeline cadastrado pelo Kibana.
  
 **Explicação dos filtros:**
  
