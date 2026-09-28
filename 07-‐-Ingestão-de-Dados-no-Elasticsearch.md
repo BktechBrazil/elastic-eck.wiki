@@ -755,6 +755,12 @@ GET /_license
 
 O campo `type` deve ser `trial` e o `status`, `active`.
 
+Para ativar:
+
+```json
+POST _license/start_trial?acknowledge=true
+```
+
 > **Alternativa — trial pelo operator ECK:** para ativar a trial também para o operator, crie o Secret abaixo no terminal da VM, em vez de usar o Kibana:
 >
 > ```bash
