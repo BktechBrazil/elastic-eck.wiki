@@ -230,7 +230,7 @@ No navegador, abra `https://<IP_DA_VM>:5601`, faça login com o usuário **`elas
 Caso a instalação tenha feito seguindo o [Laboratório do repositório (00-preparacao-ambiente)](https://github.com/BktechBrazil/elastic-eck/blob/main/00-preparacao-ambiente/laboratorio.md), seguir os passos abaixo para que os laboratórios da wiki não ocorra algum erro:
 
 ```bash
-1) Remover o quickstart — libera ~5Gi de memória reservada
+# 1) Remover o quickstart — libera ~5Gi de memória reservada
 kubectl -n elastic delete kibana quickstart --ignore-not-found
 kubectl -n elastic delete elasticsearch quickstart --ignore-not-found
 kubectl -n elastic get elasticsearch,kibana     # deve restar só lab-es e lab-kb
