@@ -293,6 +293,14 @@ Os dois nodes novos pedem 2Gi de memória cada. Confira quanto já está reserva
 kubectl describe node eck-lab | grep -A 8 "Allocated resources"
 ```
 
+Caso o hostname não tenha sido configurado na instalação:
+
+```bash
+kubectl describe node $(kubectl get nodes -o name) | grep -A 8 "Allocated resources"
+# ou
+kubectl describe node vmi3605242 | grep -A 8 "Allocated resources"
+```
+
 **Resultado esperado:** a linha `memory` mostra os `requests` já reservados (cerca de 5 a 6 GiB com o `lab-es` e o Kibana). Os 4Gi dos nodes novos precisam caber no que falta para a memória total da VM.
 
 ### Passo 2 — Criar o manifesto do `lab-es` com 3 nodes
