@@ -225,6 +225,30 @@ cat /tmp/pf-kibana.log
 
 No navegador, abra `https://<IP_DA_VM>:5601`, faça login com o usuário **`elastic`** e a senha exibida e abra o **Console** (**Dev Tools** no menu de navegação ou `Console` na busca global).
 
+### (OPCIONAL) Instalação feita via laboratório do repositório:
+
+Caso a instalação tenha feito seguindo o [Laboratório do repositório (00-preparacao-ambiente)](https://github.com/BktechBrazil/elastic-eck/blob/main/00-preparacao-ambiente/laboratorio.md), seguir os passos abaixo para que os laboratórios da wiki não ocorra algum erro:
+
+```bash
+1) Remover o quickstart — libera ~5Gi de memória reservada
+kubectl -n elastic delete kibana quickstart --ignore-not-found
+kubectl -n elastic delete elasticsearch quickstart --ignore-not-found
+kubectl -n elastic get elasticsearch,kibana     # deve restar só lab-es e lab-kb
+kubectl -n elastic get pvc                      # deve restar só o do lab-es
+
+# 2) Criar a pasta que a wiki usa, com os manifestos que estão rodando
+mkdir -p ~/eck-lab/manifests
+cp /opt/elastic-eck/02-deploy-elastic-stack-eck/manifests/elasticsearch.yaml \
+   /opt/elastic-eck/02-deploy-elastic-stack-eck/manifests/kibana.yaml ~/eck-lab/manifests/
+cd ~/eck-lab
+kubectl diff -n elastic -f manifests/elasticsearch.yaml   # sem saída = idêntico ao cluster
+kubectl diff -n elastic -f manifests/kibana.yaml
+
+# 3) Conferir a versão do operator
+helm list -n elastic-system                     # CHART eck-operator-3.4.1
+```
+Limpamos o ambiente quickstart da máquina para liberação de recursos, então copiamos os manifestos para o caminho usado por essa wiki e então comparamos com o manifesto vigente atualmente.
+
 ### Passo 1 — Nodes e papéis
 
 ```json
