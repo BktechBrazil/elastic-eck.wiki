@@ -356,6 +356,8 @@ spec:
       spec:
         serviceAccountName: elastic-agent
         automountServiceAccountToken: true
+        hostNetwork: true
+        dnsPolicy: ClusterFirstWithHostNet
         securityContext:
           runAsUser: 0
         containers:
@@ -407,7 +409,9 @@ O Agent roda como DaemonSet, no modo standalone, e coleta métricas de CPU, mem�
 ```bash
 kubectl apply -f manifests/filebeat.yaml
 kubectl apply -f manifests/elastic-agent-standalone.yaml
-kubectl -n elastic get beat,agent -w
+
+kubectl -n elastic get beat filebeat -w
+kubectl -n elastic get agent elastic-agent -w
 ```
 
 **Resultado esperado:** o Beat `filebeat` e o Agent `elastic-agent` chegam a `HEALTH` `green`, com `AVAILABLE` `1` e `EXPECTED` `1`. Pressione `Ctrl+C`.
@@ -449,8 +453,6 @@ PUT /filebeat-*,metrics-*,logs-*/_settings
 2. O node do cluster aparece na lista com CPU, memória e rede.
 3. Clique no host para abrir o painel com as séries temporais das últimas horas.
 4. Abra também **Infrastructure → Inventory** e alterne a visão para **Hosts**, colorindo por CPU.
-
-⚠️ VALIDAR: conferir no laboratório quais métricas as telas **Hosts** e **Inventory** exibem com os dados coletados pelo Agent standalone (os data streams `metrics-system.*` sem a integração System instalada pelo Fleet).
 
 ### Passo 7 — Criar um alerta de infraestrutura
 
