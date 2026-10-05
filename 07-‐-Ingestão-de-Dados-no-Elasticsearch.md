@@ -1049,7 +1049,7 @@ A licença trial continua ativa. Se quiser apagar também o pipeline cadastrado,
 
 ---
 
-## 7.8 - Laboratório 5: Elastic Agent standalone
+## 7.8 - Laboratório 5 (opcional): Elastic Agent standalone
 
 Neste laboratório, o Elastic Agent roda como DaemonSet no modo standalone e coleta métricas de sistema (CPU, memória, rede e filesystem). A configuração de coleta fica inteira no manifesto.
 
@@ -1205,7 +1205,7 @@ kubectl delete -f manifests/elastic-agent-standalone.yaml
 
 ---
 
-## 7.9 - Laboratório 6 (opcional): Elastic Agent gerenciado pelo Fleet
+## 7.9 - Laboratório 6: Elastic Agent gerenciado pelo Fleet
 
 Neste laboratório, o Elastic Agent deixa de ter a configuração no manifesto: um **Fleet Server** passa a distribuir as políticas de coleta, definidas no Kibana. O fluxo tem três partes:
 
