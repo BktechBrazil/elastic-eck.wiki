@@ -1053,6 +1053,8 @@ A licença trial continua ativa. Se quiser apagar também o pipeline cadastrado,
 
 Neste laboratório, o Elastic Agent roda como DaemonSet no modo standalone e coleta métricas de sistema (CPU, memória, rede e filesystem). A configuração de coleta fica inteira no manifesto.
 
+> **Atenção:** COMO ESPECIALISTAS ELASTIC, A BKTECH, NÃO RECOMENDA TRABALHAR COM ELASTIC AGENT STANDALONE. Faz  mais sentido subir um filebeat+metricbeat do que um Elastic Agent StandAlone, ou seguir para o próximo laboratório e instalar o Fleet Server com um Elastic Agent que é a forma utilizada pelo o mercado e a forma que mais extrai os recursos de um Elastic Agent.
+
 ### Passo 1 — Criar o manifesto
 
 ```bash
