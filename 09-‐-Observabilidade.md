@@ -100,7 +100,7 @@ O Synthetics monitora a disponibilidade e o desempenho de serviços e aplicaçõ
 - **Lightweight monitors (ping)**: verificações simples de disponibilidade via HTTP, TCP ou ICMP. Configura-se uma URL e um intervalo, e o Kibana verifica periodicamente se o serviço está respondendo e com qual tempo de resposta.
 - **Browser monitors**: scripts que simulam a navegação de um usuário real em um site — preenchendo formulários, clicando em botões, navegando entre páginas. Usa o Playwright por baixo. Captura screenshots e vídeos quando uma etapa falha.
 
-Os monitores rodam nas localidades gerenciadas pela Elastic ou em **Private Locations**, que são Elastic Agents rodando na sua própria infraestrutura e gerenciados pelo Fleet. ⚠️ VALIDAR: em instalações próprias, como o ECK, as localidades gerenciadas pela Elastic não estão disponíveis e os monitores precisam de uma Private Location.
+Os monitores rodam nas localidades gerenciadas pela Elastic ou em **Private Locations**, que são Elastic Agents rodando na sua própria infraestrutura e gerenciados pelo Fleet.
  
 **Caminho**: Menu → Observability → Synthetics
  
