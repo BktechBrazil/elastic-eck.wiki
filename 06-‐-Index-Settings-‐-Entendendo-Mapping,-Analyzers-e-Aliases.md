@@ -1278,7 +1278,7 @@ PUT /catalogo/_mapping
 }
 ```
 
-A requisição é rejeitada com um erro `illegal_argument_exception` informando que o parâmetro `analyzer` do campo `nome` não pode ser atualizado. ⚠️ VALIDAR: conferir no laboratório o tipo e o texto exatos do erro retornado pelo 9.4.2. Os documentos já indexados foram analisados com o analyzer antigo, por isso a mudança exige um índice novo.
+A requisição é rejeitada com um erro `illegal_argument_exception` informando que o parâmetro `analyzer` do campo `nome` não pode ser atualizado.
 
 ### Passo 4 — Criar o `catalogo-v2` com o mapping corrigido
 
