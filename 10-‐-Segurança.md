@@ -299,12 +299,6 @@ GET /_security/_authenticate
 
 A resposta mostra o usuário `elastic`, a role `superuser` e o realm de autenticação.
 
-```json
-GET /_security/user?filter_path=*.username,*.roles
-```
-
-A lista traz os usuários reservados do Elasticsearch e os usuários criados no native realm. Os usuários do file realm, criados pelo operator, não aparecem nessa API.
-
 ### Passo 3 (opcional) — Trocar a senha do usuário `elastic`
 
 Apague o Secret com a senha: o operator gera uma nova em seguida.
