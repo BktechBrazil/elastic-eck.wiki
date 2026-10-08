@@ -505,7 +505,7 @@ A coluna `node.role` do `lab-es-es-default-0` inclui a letra **`l`**, que repres
 GET /_ml/info?filter_path=limits
 ```
 
-O campo `limits.total_ml_memory` mostra a memória que o ML pode usar no cluster, e `limits.effective_max_model_memory_limit` o maior limite de memória que um job pode pedir. ⚠️ VALIDAR: conferir no laboratório os valores exibidos com o limite de 4 GiB do container (esperado: em torno de 30% da memória do container).
+O campo `limits.total_ml_memory` mostra a memória que o ML pode usar no cluster, e `limits.effective_max_model_memory_limit` o maior limite de memória que um job pode pedir.
  
 **Passo 3 — Acessar o Machine Learning:**
  
