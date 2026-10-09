@@ -421,7 +421,7 @@ Volume total = tamanho_medio_por_doc × docs_por_dia × dias_de_retencao × fato
 - `tamanho_medio_por_doc`: tamanho médio de cada documento já indexado (meça em um ambiente de teste com `_cat/indices`)
 - `docs_por_dia`: número estimado de documentos ingeridos por dia
 - `dias_de_retencao`: por quantos dias os dados precisam ficar disponíveis
-- `fator_de_indice`: o tamanho em disco costuma ficar entre **1,5x e 2x** o tamanho dos dados brutos, por causa das estruturas de índice. ⚠️ VALIDAR: fator não confirmado na documentação oficial; meça com uma amostra dos seus dados
+- `fator_de_indice`: o tamanho em disco costuma ficar entre **1,5x e 2x** o tamanho dos dados brutos, por causa das estruturas de índice.
 
 **Exemplo:** 10.000 documentos/dia × 1 KB por documento × 90 dias × 1,5 = **~1,35 GB**
 
@@ -507,7 +507,7 @@ GET /_cluster/health?filter_path=number_of_nodes,active_shards,active_primary_sh
 GET /_nodes/stats?filter_path=nodes.*.indices.mappings
 ```
 
-O campo `total_estimated_overhead_in_bytes` mostra quanto de heap o node estima gastar com os campos mapeados de todos os índices. ⚠️ VALIDAR: conferir no laboratório o nome exato do campo na resposta.
+O campo `total_estimated_overhead_in_bytes` mostra quanto de heap o node estima gastar com os campos mapeados de todos os índices.
 
 ### Passo 3 — A visão do Kubernetes
 
