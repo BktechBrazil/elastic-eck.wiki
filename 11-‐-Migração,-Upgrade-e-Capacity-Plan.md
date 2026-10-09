@@ -249,7 +249,7 @@ GET /_cat/indices/restaurado-*,kibana_sample_data_logs?v&h=health,index,docs.cou
 Os dois índices têm o mesmo número de documentos. Apague a cópia restaurada:
 
 ```json
-DELETE /restaurado-kibana_sample_data_logs
+DELETE /_data_stream/restaurado-kibana_sample_data_logs
 ```
 
 > O Kibana tem uma interface para repositórios, snapshots e restaurações em **Stack Management → Snapshot and Restore**, que também permite agendar snapshots automáticos com o **Snapshot Lifecycle Management (SLM)**.
