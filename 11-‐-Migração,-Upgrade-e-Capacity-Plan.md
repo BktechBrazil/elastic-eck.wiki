@@ -260,7 +260,13 @@ DELETE /_data_stream/restaurado-kibana_sample_data_logs
 
 ### Passo 1 — Conferir o Upgrade Assistant
 
-No Kibana, abra a página **Upgrade Assistant** (menu **Stack Management** ou busca global). Para um upgrade de patch, como 9.4.2 → 9.4.4, não há nada a resolver; antes de uma major, é aqui que se corrigem os itens críticos.
+No Kibana, abra a página **Upgrade Assistant** (menu **Stack Management** ou busca global). Para um upgrade de patch, como 9.4.2 → 9.4.4, não há nada a resolver; antes de uma major, é aqui que se corrigem os itens críticos. Ou no console do Kibana rode a API: 
+
+```json
+GET /_migration/deprecations
+```
+
+Espera-se um resposta apenas com mensagens de aviso ou lista vazia.
 
 ### Passo 2 — Criar o manifesto do Elasticsearch 9.4.4
 
